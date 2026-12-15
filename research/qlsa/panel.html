@@ -16,7 +16,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; background: #fff; }
   body { font-family: "Inter Variable", Inter, "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
-  .panel { position: relative; height: 100%; border-radius: 18px; background: var(--bg); overflow: hidden; isolation: isolate;
+  .panel { position: relative; max-height: 100%; border-radius: 18px; background: var(--bg); overflow: hidden; isolation: isolate;
     padding: 22px 22px 18px; display: flex; flex-direction: column; }
   .art { position: absolute; z-index: 0; width: 92%; aspect-ratio: 1; right: -18%; top: -14%; color: var(--ink); opacity: .085; pointer-events: none; }
   .art .acc { stroke: var(--accent); } .art .acc-fill { fill: var(--accent); }
