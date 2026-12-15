@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotler Lab — Research highlights</title>
+
+<style>
+  :root {
+    --bg: #111317;
+    --ink: #f5f2ed;
+    --muted: rgba(245, 242, 237, .74);
+    --faint: rgba(245, 242, 237, .28);
+    --crimson: #c4122f;
+    --crimson-soft: #ef5a71;
+    --line: rgba(245, 242, 237, .16);
+    --interval: 7000;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--ink); }
+  body {
+    font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .carousel { position: relative; height: 100%; min-height: 380px; overflow: hidden; isolation: isolate; outline: none; }
+
+  /* Brand line, constant across slides */
+  .brand {
+    position: absolute; z-index: 3; top: 26px; left: 56px; right: 56px;
+    font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 12px; pointer-events: none;
+  }
+  .brand strong { color: var(--ink); font-weight: 700; }
+  .brand .sep { width: 1px; height: 12px; background: var(--faint); }
+
+  /* Slides */
+  .slides { list-style: none; height: 100%; }
+  .slide {
+    position: absolute; inset: 0; opacity: 0; visibility: hidden;
+    transition: opacity .9s ease, visibility 0s linear .9s;
+  }
+  .slide.is-active { opacity: 1; visibility: visible; transition: opacity .9s ease; }
+  .slide canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
+  .slide::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(17,19,23,.97) 0%, rgba(17,19,23,.9) 36%, rgba(17,19,23,.45) 64%, rgba(17,19,23,.05) 100%);
+  }
+
+  .content {
+    position: relative; z-index: 2; height: 100%; max-width: 780px;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 64px 56px 84px;
+  }
+  .kicker {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+    font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  }
+  .kicker::before { content: ""; width: 32px; height: 3px; background: var(--crimson); }
+  .slide h2 {
+    font-size: clamp(26px, 3.4vw, 40px); line-height: 1.08; font-weight: 600; letter-spacing: -.012em;
+    margin-bottom: 12px;
+  }
+  .blurb { font-size: clamp(14px, 1.45vw, 17px); line-height: 1.5; color: var(--muted); max-width: 60ch; margin-bottom: 18px; }
+
+  .papers-label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .papers { list-style: none; display: grid; gap: 7px; max-width: 600px; }
+  .papers a {
+    display: block; padding: 8px 13px; text-decoration: none; color: var(--ink);
+    background: rgba(255,255,255,.045); border: 1px solid var(--line); border-left: 3px solid var(--crimson);
+    border-radius: 2px; transition: background .2s ease, border-color .2s ease;
+  }
+  .papers a:hover { background: rgba(255,255,255,.11); border-color: rgba(245,242,237,.42); border-left-color: var(--crimson-soft); }
+  .papers a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .papers .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .papers .t::after { content: " \2197"; color: var(--crimson-soft); font-weight: 400; }
+  .papers .m { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+
+  /* Controls */
+  .controls {
+    position: absolute; z-index: 3; left: 56px; right: 56px; bottom: 26px;
+    display: flex; align-items: center; gap: 18px;
+  }
+  .dots { display: flex; align-items: center; gap: 4px; }
+  .dot {
+    position: relative; width: 26px; height: 26px; border: 0; background: none; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .dot span {
+    position: relative; display: block; width: 10px; height: 10px; border-radius: 999px; overflow: hidden;
+    background: var(--faint); transition: width .35s ease, background .35s ease;
+  }
+  .dot:hover span { background: rgba(245,242,237,.55); }
+  .dot[aria-current="true"] span { width: 34px; background: rgba(245,242,237,.3); }
+  .dot[aria-current="true"] { width: 50px; }
+  .dot i { position: absolute; inset: 0; width: 0; background: var(--ink); border-radius: 999px; }
+  .dot[aria-current="true"] i { width: var(--progress, 0%); }
+  .dot:focus-visible, .ctrl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
+
+  .ctrl {
+    width: 34px; height: 34px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--faint); background: rgba(17,19,23,.55); color: var(--ink);
+    display: grid; place-items: center; transition: background .2s ease, border-color .2s ease;
+  }
+  .ctrl:hover { background: rgba(255,255,255,.12); border-color: rgba(245,242,237,.6); }
+  .ctrl svg { width: 14px; height: 14px; fill: currentColor; }
+  .spacer { flex: 1; }
+  .arrows { display: flex; gap: 8px; }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Narrow screens: art sits behind the text, less copy */
+  @media (max-width: 960px) {
+    .slide::after { background: linear-gradient(180deg, rgba(17,19,23,.7) 0%, rgba(17,19,23,.86) 45%, rgba(17,19,23,.94) 100%); }
+  }
+  @media (max-width: 720px) {
+    .brand { left: 22px; right: 22px; top: 18px; font-size: 10.5px; letter-spacing: .14em; }
+    .brand .dept { display: none; }
+    .brand .sep { display: none; }
+    .content { padding: 50px 22px 70px; }
+    .controls { left: 14px; right: 18px; bottom: 14px; }
+    .blurb { margin-bottom: 14px; }
+    .papers li:nth-child(n+3) { display: none; }
+    .papers .t { font-size: 14px; }
+    .papers .m { font-size: 12px; }
+    .arrows { display: none; }
+  }
+  @media (max-height: 430px) {
+    .blurb { display: none; }
+    .papers li:nth-child(n+2) { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Cotler Lab research highlights" tabindex="-1">
+
+  <div class="brand" aria-hidden="true"><strong>Cotler Lab</strong><span class="sep"></span><span class="dept">Department of Physics · Harvard University</span></div>
+
+  <div class="controls">
+    <button class="ctrl" id="playpause" type="button" aria-label="Pause slideshow">
+      <svg id="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
+      <svg id="icon-play" viewBox="0 0 16 16" aria-hidden="true" style="display:none"><path d="M4 2.2v11.6c0 .6.7 1 1.2.6l9-5.8c.5-.3.5-1 0-1.3l-9-5.8C4.7 1.2 4 1.6 4 2.2z"/></svg>
+    </button>
+    <div class="dots" id="dots"></div>
+    <div class="spacer"></div>
+    <div class="arrows">
+      <button class="ctrl" id="prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.3 4.9 8l5.7 5.7 1.1-1.1L7.1 8l4.6-4.6z"/></svg></button>
+      <button class="ctrl" id="next" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 2.3 11.1 8l-5.7 5.7-1.1-1.1L8.9 8 4.3 3.4z"/></svg></button>
+    </div>
+  </div>
+
+  <ul class="slides" id="slides" aria-live="off">
+
+    <li class="slide" role="group" aria-roledescription="slide" data-art="sensing" data-title="Quantum Computing &amp; Sensing">
+      <canvas aria-hidden="true"></canvas>
+      <div class="content">
+        <p class="kicker">Research area 01</p>
+        <h2>Quantum Computing &amp; Sensing</h2>
+        <p class="blurb">Pairing sensors with small quantum processors to learn far more from a signal, with far fewer measurements, than any conventional readout allows.</p>
+        <p class="papers-label">Recent papers</p>
+        <ul class="papers">
+          <li><a href="https://arxiv.org/abs/2611.25572" target="_blank" rel="noopener"><span class="t">Algorithmic Quantum Sensing</span><span class="m">I. Kannan, A. Venkatesh, J. Cotler · arXiv 2026</span></a></li>
+          <li><a href="https://arxiv.org/abs/2608.13521" target="_blank" rel="noopener"><span class="t">Exponential quantum advantage for learning signals with a single qubit</span><span class="m">I. Kannan, S. Prabhu, … P. L. McMahon, J. Cotler · arXiv 2026</span></a></li>
+          <li><a href="https://arxiv.org/abs/2602.17591" target="_blank" rel="noopener"><span class="t">Quantum Advantage for Sensing Properties of Classical Fields</span><span class="m">J. Cotler, D. L. Danielson, I. Kannan · Phys. Rev. X (2026)</span></a></li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="slide" role="group" aria-roledescription="slide" data-art="gravity" data-title="Quantum Gravity">
+      <canvas aria-hidden="true"></canvas>
+      <div class="content">
+        <p class="kicker">Research area 02</p>
+        <h2>Quantum Gravity</h2>
+        <p class="blurb">What quantum state is the universe in? We study de Sitter quantum gravity and the no-boundary proposal, going beyond the semiclassical approximation.</p>
+        <p class="papers-label">Recent papers</p>
+        <ul class="papers">
+          <li><a href="https://arxiv.org/abs/2601.20993" target="_blank" rel="noopener"><span class="t">Higher-loop norm of the no-boundary state</span><span class="m">J. Cotler · arXiv 2026</span></a></li>
+          <li><a href="https://arxiv.org/abs/2506.20547" target="_blank" rel="noopener"><span class="t">Norm of the no-boundary state</span><span class="m">J. Cotler, K. Jensen · JHEP (2026)</span></a></li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="slide" role="group" aria-roledescription="slide" data-art="life" data-title="Origins of Life">
+      <canvas aria-hidden="true"></canvas>
+      <div class="content">
+        <p class="kicker">Research area 03</p>
+        <h2>Origins of Life</h2>
+        <p class="blurb">When do simple dynamical rules give rise to things that copy themselves? We look for the computational and physical conditions that make life possible.</p>
+        <p class="papers-label">Recent papers</p>
+        <ul class="papers">
+          <li><a href="https://arxiv.org/abs/2510.08342" target="_blank" rel="noopener"><span class="t">Self-replication and Computational Universality</span><span class="m">J. Cotler, C. Hongler, B. Hudcová · arXiv 2025</span></a></li>
+        </ul>
+      </div>
+    </li>
+
+    <li class="slide" role="group" aria-roledescription="slide" data-art="chaos" data-title="Chaos &amp; Computation">
+      <canvas aria-hidden="true"></canvas>
+      <div class="content">
+        <p class="kicker">Research area 04</p>
+        <h2>Chaos &amp; Computation</h2>
+        <p class="blurb">What can a chaotic system compute, and what does chaos mean in a quantum world? We connect dynamical systems with complexity theory and optimal transport.</p>
+        <p class="papers-label">Recent papers</p>
+        <ul class="papers">
+          <li><a href="https://arxiv.org/abs/2608.27350" target="_blank" rel="noopener"><span class="t">Quantum Chaos and Quantum Optimal Transport</span><span class="m">J. Cotler, F. Hernández · arXiv 2026</span></a></li>
+          <li><a href="https://arxiv.org/abs/2409.12179" target="_blank" rel="noopener"><span class="t">Computational Dynamical Systems</span><span class="m">J. Cotler, S. Rezchikov · FOCS 2024</span></a></li>
+        </ul>
+      </div>
+    </li>
+
+  </ul>
+</section>
+
+<script>
+(function () {
+  "use strict";
+
+  var INTERVAL = 7000;                       // ms per slide
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var root = document.getElementById("carousel");
+  var slidesEl = document.getElementById("slides");
+  var slides = Array.prototype.slice.call(slidesEl.querySelectorAll(".slide"));
+  var dotsEl = document.getElementById("dots");
+  var playBtn = document.getElementById("playpause");
+  var iconPause = document.getElementById("icon-pause");
+  var iconPlay = document.getElementById("icon-play");
+  var n = slides.length;
+
+  var current = 0;
+  var userPaused = reduceMotion;   // reduced-motion visitors start paused
+  var hoverPaused = false;
+  var focusPaused = false;
+  var elapsed = 0;
+  var visible = true;
+
+  // ---------- Dots ----------
+  var dots = slides.map(function (s, i) {
+    var title = s.getAttribute("data-title").replace("&amp;", "&");
+    s.setAttribute("aria-label", (i + 1) + " of " + n + ": " + title);
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "dot";
+    b.setAttribute("aria-label", "Show slide " + (i + 1) + ": " + title);
+    b.innerHTML = "<span><i></i></span>";
+    b.addEventListener("click", function () { go(i, true); });
+    dotsEl.appendChild(b);
+    return b;
+  });
+
+  function isPlaying() { return !userPaused && !hoverPaused && !focusPaused && visible; }
+
+  function syncPlayButton() {
+    playBtn.setAttribute("aria-label", userPaused ? "Play slideshow" : "Pause slideshow");
+    iconPause.style.display = userPaused ? "none" : "";
+    iconPlay.style.display = userPaused ? "" : "none";
+    // Announce slide changes only when the user is driving them
+    slidesEl.setAttribute("aria-live", userPaused ? "polite" : "off");
+  }
+
+  function go(i, byUser) {
+    current = (i + n) % n;
+    slides.forEach(function (s, k) {
+      var on = k === current;
+      s.classList.toggle("is-active", on);
+      s.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    dots.forEach(function (d, k) {
+      if (k === current) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
+    });
+    elapsed = 0;
+    setProgress(0);
+    activateArt(current);
+    if (byUser && !userPaused && reduceMotion) { userPaused = true; syncPlayButton(); }
+  }
+
+  function setProgress(p) {
+    dots[current].style.setProperty("--progress", (p * 100).toFixed(2) + "%");
+  }
+
+  document.getElementById("prev").addEventListener("click", function () { go(current - 1, true); });
+  document.getElementById("next").addEventListener("click", function () { go(current + 1, true); });
+  playBtn.addEventListener("click", function () { userPaused = !userPaused; syncPlayButton(); });
+
+  // Pause while the pointer is over the banner or keyboard focus is inside it
+  root.addEventListener("mouseenter", function () { hoverPaused = true; });
+  root.addEventListener("mouseleave", function () { hoverPaused = false; });
+  root.addEventListener("focusin", function (e) { if (e.target !== playBtn) focusPaused = true; });
+  root.addEventListener("focusout", function () { focusPaused = false; });
+
+  // Keyboard arrows
+  root.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") { go(current + 1, true); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { go(current - 1, true); e.preventDefault(); }
+  });
+
+  // Touch swipe
+  var sx = null, sy = null;
+  root.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  root.addEventListener("touchend", function (e) {
+    if (sx === null) return;
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) go(current + (dx < 0 ? 1 : -1), true);
+    sx = sy = null;
+  }, { passive: true });
+
+  // Only animate when on screen
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }, { threshold: 0.15 }).observe(root);
+  }
+  document.addEventListener("visibilitychange", function () { visible = !document.hidden; });
+
+  // ---------- Canvas art ----------
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var CRIMSON = "196,18,47", CRIMSON_SOFT = "239,90,113", INK = "245,242,237";
+
+  function sizeCanvas(c) {
+    var w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) {
+      c.width = Math.round(w * DPR); c.height = Math.round(h * DPR);
+    }
+    var ctx = c.getContext("2d");
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function focusX(w) { return w < 960 ? w * 0.66 : w * 0.73; }
+
+  var arts = {
+    // Discrete tones + a precessing qubit (Bloch sphere)
+    sensing: {
+      draw: function (ctx, w, h, t) {
+        ctx.clearRect(0, 0, w, h);
+        var tones = [1.0, 1.6, 2.3, 3.1, 4.0, 5.2];
+        var top = h * 0.2, span = h * 0.6;
+        for (var k = 0; k < tones.length; k++) {
+          var y0 = top + span * (k + 0.5) / tones.length;
+          ctx.beginPath();
+          for (var x = 0; x <= w; x += 4) {
+            var y = y0 + 7 * Math.sin((x / w) * tones[k] * 14 - t * (0.6 + 0.25 * k));
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "rgba(" + INK + ",.16)"; ctx.lineWidth = 1; ctx.stroke();
+        }
+        // composite signal
+        ctx.beginPath();
+        for (var x2 = 0; x2 <= w; x2 += 3) {
+          var s = 0;
+          s += Math.sin((x2 / w) * 1.6 * 14 - t * 1.0);
+          s += 0.7 * Math.sin((x2 / w) * 3.1 * 14 - t * 1.35 + 1.1);
+          s += 0.5 * Math.sin((x2 / w) * 5.2 * 14 - t * 1.85 + 2.3);
+          var yy = h * 0.5 + s * h * 0.09;
+          if (x2 === 0) ctx.moveTo(x2, yy); else ctx.lineTo(x2, yy);
+        }
+        ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",.75)"; ctx.lineWidth = 2; ctx.stroke();
+
+        // Bloch sphere
+        var cx = focusX(w), cy = h * 0.5, R = Math.min(h * 0.27, w * 0.2);
+        ctx.fillStyle = "rgba(17,19,23,.55)";
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(" + INK + ",.55)"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(" + INK + ",.28)";
+        ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
+        var phi = t * 1.1, theta = 1.0 + 0.25 * Math.sin(t * 0.7);
+        var vx = cx + R * Math.sin(theta) * Math.cos(phi);
+        var vy = cy - R * Math.cos(theta) + R * 0.28 * Math.sin(theta) * Math.sin(phi);
+        // precession trace
+        ctx.beginPath();
+        for (var a = 0; a <= Math.PI * 2 + 0.01; a += 0.1) {
+          var px = cx + R * Math.sin(theta) * Math.cos(a);
+          var py = cy - R * Math.cos(theta) + R * 0.28 * Math.sin(theta) * Math.sin(a);
+          if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",.35)"; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy);
+        ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",1)"; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(vx, vy, 4.5, 0, Math.PI * 2); ctx.fillStyle = "rgba(" + CRIMSON_SOFT + ",1)"; ctx.fill();
+        ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fillStyle = "rgba(" + INK + ",.8)"; ctx.fill();
+      }
+    },
+
+    // Rotating de Sitter hyperboloid, drawn with both families of straight rulings
+    gravity: {
+      draw: function (ctx, w, h, t) {
+        ctx.clearRect(0, 0, w, h);
+        var cx = focusX(w), cy = h * 0.52;
+        var S = Math.min(h * 0.2, w * 0.13);
+        var T = 1.45, rot = t * 0.18, tilt = 0.32;
+        var ca = Math.cos(rot), sa = Math.sin(rot), cb = Math.cos(tilt), sb = Math.sin(tilt);
+        function P(X, Y, Z) {
+          var X1 = X * ca - Y * sa, Y1 = X * sa + Y * ca;
+          var Y2 = Y1 * cb - Z * sb, Z2 = Y1 * sb + Z * cb;
+          return [cx + X1 * S, cy - Z2 * S, Y2];
+        }
+        var M = 36;
+        for (var fam = 0; fam < 2; fam++) {
+          var sgn = fam === 0 ? 1 : -1;
+          for (var i = 0; i < M; i++) {
+            var th = (i / M) * Math.PI * 2;
+            var a = P(Math.cos(th) - sgn * T * Math.sin(th), Math.sin(th) + sgn * T * Math.cos(th), -T);
+            var b = P(Math.cos(th) + sgn * T * Math.sin(th), Math.sin(th) - sgn * T * Math.cos(th), T);
+            var depth = (a[2] + b[2]) / 2;
+            var alpha = 0.10 + 0.22 * (1 - (depth + 1.8) / 3.6);
+            ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+            ctx.strokeStyle = fam === 0 ? "rgba(" + INK + "," + alpha.toFixed(3) + ")" : "rgba(" + CRIMSON_SOFT + "," + (alpha * 0.8).toFixed(3) + ")";
+            ctx.lineWidth = 1; ctx.stroke();
+          }
+        }
+        // constant-time slices
+        [-T, -0.75, 0, 0.75, T].forEach(function (z) {
+          var r = Math.sqrt(1 + z * z);
+          ctx.beginPath();
+          for (var k = 0; k <= 64; k++) {
+            var th2 = (k / 64) * Math.PI * 2;
+            var p = P(r * Math.cos(th2), r * Math.sin(th2), z);
+            if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+          }
+          ctx.strokeStyle = z === 0 ? "rgba(" + CRIMSON_SOFT + ",.95)" : "rgba(" + INK + ",.35)";
+          ctx.lineWidth = z === 0 ? 2 : 1; ctx.stroke();
+        });
+      }
+    },
+
+    // Conway's Game of Life: newborn cells in crimson
+    life: {
+      init: function (w, h) {
+        var cell = w < 720 ? 9 : 11;
+        var cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+        this.cell = cell; this.cols = cols; this.rows = rows;
+        this.grid = new Uint8Array(cols * rows);
+        this.born = new Float32Array(cols * rows);
+        this.seed();
+        this.acc = 0; this.gens = 0;
+      },
+      seed: function () {
+        var cols = this.cols, rows = this.rows, startCol = Math.floor(cols * (cols > 70 ? 0.38 : 0));
+        for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+          this.grid[y * cols + x] = (x >= startCol && Math.random() < 0.22) ? 1 : 0;
+        }
+        this.gens = 0;
+      },
+      step: function () {
+        var c = this.cols, r = this.rows, g = this.grid, ng = new Uint8Array(c * r), alive = 0;
+        for (var y = 0; y < r; y++) for (var x = 0; x < c; x++) {
+          var nb = 0;
+          for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+            if (dx || dy) nb += g[((y + dy + r) % r) * c + ((x + dx + c) % c)];
+          }
+          var i = y * c + x, v = g[i] ? (nb === 2 || nb === 3 ? 1 : 0) : (nb === 3 ? 1 : 0);
+          if (v && !g[i]) this.born[i] = 1;
+          ng[i] = v; alive += v;
+        }
+        this.grid = ng; this.gens++;
+        if (alive < c * r * 0.025 || this.gens > 600) this.seed();
+      },
+      draw: function (ctx, w, h, t, dt) {
+        if (!this.grid || this.w !== w || this.h !== h) { this.w = w; this.h = h; this.init(w, h); for (var k = 0; k < 20; k++) this.step(); }
+        this.acc += dt;
+        while (this.acc > 0.14) { this.step(); this.acc -= 0.14; }
+        ctx.clearRect(0, 0, w, h);
+        var c = this.cols, cell = this.cell, g = this.grid, b = this.born;
+        for (var i = 0; i < g.length; i++) {
+          if (b[i] > 0) b[i] = Math.max(0, b[i] - dt * 1.6);
+          if (!g[i]) continue;
+          var x = (i % c) * cell, y = Math.floor(i / c) * cell;
+          ctx.fillStyle = b[i] > 0.05 ? "rgba(" + CRIMSON_SOFT + "," + (0.25 + 0.55 * b[i]).toFixed(3) + ")" : "rgba(" + INK + ",.30)";
+          ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+        }
+      }
+    },
+
+    // Lorenz attractor: nearby trajectories that drift apart
+    chaos: {
+      init: function () {
+        this.trajs = [];
+        for (var k = 0; k < 7; k++) {
+          this.trajs.push({ p: [1 + k * 1e-3, 1, 20], pts: [] });
+        }
+        this.age = 0;
+      },
+      f: function (p) { return [10 * (p[1] - p[0]), p[0] * (28 - p[2]) - p[1], p[0] * p[1] - (8 / 3) * p[2]]; },
+      rk4: function (p, h) {
+        var f = this.f, k1 = f(p);
+        var k2 = f([p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1], p[2] + h / 2 * k1[2]]);
+        var k3 = f([p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]]);
+        var k4 = f([p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]]);
+        return [p[0] + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
+                p[1] + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
+                p[2] + h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])];
+      },
+      advance: function (steps) {
+        for (var s = 0; s < steps; s++) {
+          for (var k = 0; k < this.trajs.length; k++) {
+            var tr = this.trajs[k];
+            tr.p = this.rk4(tr.p, 0.006);
+            tr.pts.push(tr.p);
+            if (tr.pts.length > 1400) tr.pts.shift();
+          }
+        }
+        this.age += steps;
+        if (this.age > 9000) this.init();
+      },
+      draw: function (ctx, w, h, t, dt) {
+        if (!this.trajs) { this.init(); this.advance(1400); }
+        this.advance(Math.max(1, Math.round(dt * 260)));
+        ctx.clearRect(0, 0, w, h);
+        var cx = focusX(w), cy = h * 0.53, S = Math.min(h / 58, w / 70);
+        var rot = 0.22 + 0.22 * Math.sin(t * 0.12), ca = Math.cos(rot), sa = Math.sin(rot);
+        function X(p) { return cx + (p[0] * ca + p[1] * sa) * S; }
+        function Y(p) { return cy - (p[2] - 25) * S; }
+        var CH = 40;
+        for (var k = this.trajs.length - 1; k >= 0; k--) {
+          var pts = this.trajs[k].pts, L = pts.length;
+          var col = k === 0 ? CRIMSON_SOFT : INK;
+          ctx.lineWidth = k === 0 ? 1.8 : 1;
+          for (var c0 = 1; c0 < L; c0 += CH) {
+            var c1 = Math.min(L, c0 + CH);
+            var alpha = ((c0 + c1) / 2 / L) * (k === 0 ? 0.95 : 0.32);
+            ctx.strokeStyle = "rgba(" + col + "," + alpha.toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.moveTo(X(pts[c0 - 1]), Y(pts[c0 - 1]));
+            for (var i = c0; i < c1; i++) ctx.lineTo(X(pts[i]), Y(pts[i]));
+            ctx.stroke();
+          }
+          var last = pts[L - 1];
+          if (last) {
+            ctx.beginPath();
+            ctx.arc(X(last), Y(last), k === 0 ? 4 : 2.5, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(" + col + ",1)"; ctx.fill();
+          }
+        }
+      }
+    }
+  };
+
+  var activeArt = null, activeCanvas = null, artTime = 0;
+
+  function activateArt(i) {
+    activeCanvas = slides[i].querySelector("canvas");
+    activeArt = arts[slides[i].getAttribute("data-art")];
+    var s = sizeCanvas(activeCanvas);
+    if (reduceMotion) {
+      // One still frame, pre-advanced so it isn't empty
+      for (var k = 0; k < 40; k++) activeArt.draw(s.ctx, s.w, s.h, 2 + k * 0.05, 0.05);
+    }
+  }
+
+  var last = null;
+  function loop(ts) {
+    var dt = last === null ? 0 : Math.min((ts - last) / 1000, 0.1);
+    last = ts;
+
+    if (isPlaying()) {
+      elapsed += dt * 1000;
+      if (elapsed >= INTERVAL) go(current + 1, false);
+      else setProgress(elapsed / INTERVAL);
+    }
+    if (!reduceMotion && visible && activeArt) {
+      artTime += dt;
+      var s = sizeCanvas(activeCanvas);
+      activeArt.draw(s.ctx, s.w, s.h, artTime, dt);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize", function () { if (reduceMotion && activeArt) activateArt(current); });
+
+  syncPlayButton();
+  go(0, false);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
