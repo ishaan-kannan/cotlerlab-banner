@@ -85,12 +85,9 @@ var SECTIONS = {
   sensing: {
     name: "Quantum sensing",
     pubs: [
-      { id: "2612.06205", title: "Quantum displacement sensing with a superconducting microwave cavity containing more than 1000 thermal photons",
-        authors: "S. Prabhu, S. A. Khan, M. M. Sohoni, I. Kannan, … J. Cotler, V. Fatemi, P. L. McMahon", venue: "arXiv 2026",
-        summary: "We use a single transmon ancilla to sense displacements of a cavity holding more than 1,000 thermal photons, matching ideal homodyne and heterodyne readout that would need 130 to 200 times more sensing rounds." },
       { id: "2611.25572", title: "Algorithmic Quantum Sensing",
         authors: "I. Kannan, A. Venkatesh, J. Cotler", venue: "arXiv 2026",
-        summary: "We recast AC sensing as an algorithms problem: new pulse sequences reach optimal sensitivity on existing sensors, and quantum computational spectroscopy reaches a limit beyond Heisenberg scaling that persists under noise." },
+        summary: "We give both conventional pulse sequences and a quantum computational sensing protocol to measure arbitrary properties of time-dependent signals, and the first example of beyond-Heisenberg sensitivity that is robust to Markovian noise." },
       { id: "2608.13521", title: "Exponential quantum advantage for learning signals with a single qubit",
         authors: "I. Kannan, S. Prabhu, S. A. Khan, … P. L. McMahon, J. Cotler", venue: "arXiv 2026",
         summary: "We show that adding one controllable qubit to a conventional sensor exponentially reduces the measurements needed to learn classical signals, and demonstrate 10⁷-fold reductions on a superconducting cavity–qubit platform." },
@@ -140,7 +137,7 @@ var SECTIONS = {
   var key = (/[?&]s=([a-z]+)/.exec(location.search) || [])[1];
   if (!SECTIONS[key]) key = "sensing";
   var sec = SECTIONS[key], pubs = sec.pubs, icon = window.QLSA_ICONS[key];
-  var STEP_MS = 7000;
+  var STEP_MS = 0;   // automatic progression: 0 = off (visitors use the dots and arrows); e.g. 7000 for 7 s per paper
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -206,13 +203,13 @@ var SECTIONS = {
   if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }, { threshold: 0.3 }).observe(panel);
   function loop(ts) {
     var dt = last === null ? 0 : Math.min(ts - last, 100); last = ts;
-    if (!reduce && pubs.length > 1 && visible && !paused && !focused) {
+    if (STEP_MS > 0 && !reduce && pubs.length > 1 && visible && !paused && !focused) {
       elapsed += dt;
       if (elapsed >= STEP_MS) show(cur + 1, false);
     }
     requestAnimationFrame(loop);
   }
-  requestAnimationFrame(loop);
+  if (STEP_MS > 0) requestAnimationFrame(loop);
 })();
 </script>
 </body>
