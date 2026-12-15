@@ -81,6 +81,7 @@
   }
   .ct a { color: var(--ink); text-decoration: none; }
   .ct a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ct a:focus-visible { outline: none; }
   .card:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
   .card:hover .ct a { text-decoration: underline; text-decoration-color: var(--crimson-soft); text-underline-offset: 3px; }
@@ -274,7 +275,7 @@ var PAPER_MS = 4000;    // time on each paper
   slidesEl.innerHTML = SLIDES.map(function (s, i) {
     var cards = s.papers.map(function (p, j) {
       return '<article class="card" aria-hidden="true">' +
-        '<h3 class="ct"><a href="https://arxiv.org/abs/' + esc(p.id) + '" target="_blank" rel="noopener" tabindex="-1">' + esc(p.title) + '</a></h3>' +
+        '<h3 class="ct"><a href="https://arxiv.org/abs/' + esc(p.id) + '" target="_blank" rel="noopener" tabindex="-1">' + esc(p.title) + '<span class="sr"> (arXiv, opens in a new tab)</span></a></h3>' +
         '<div class="fig"><img src="figs/' + esc(p.id) + '.webp" alt="Figure 1(a) from ' + esc(p.title) + '" decoding="async"></div>' +
         '<p class="cs">' + esc(p.summary) + '</p>' +
         '<p class="cm">' + esc(p.authors) + ' · ' + esc(p.venue) + ' <span aria-hidden="true">↗</span></p>' +
