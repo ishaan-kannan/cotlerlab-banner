@@ -33,7 +33,9 @@
   .slide canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
   .slide::after {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(90deg, rgba(17,19,23,.95) 0%, rgba(17,19,23,.82) 32%, rgba(17,19,23,.28) 56%, rgba(17,19,23,.5) 100%);
+    background:
+      linear-gradient(0deg, rgba(17,19,23,.8) 0%, rgba(17,19,23,0) 24%),
+      linear-gradient(90deg, rgba(17,19,23,.5) 0%, rgba(17,19,23,.34) 26%, rgba(17,19,23,.5) 46%, rgba(17,19,23,.86) 66%, rgba(17,19,23,.94) 100%);
   }
 
   /* Two columns: the question on the left, the paper card on the right */
@@ -43,7 +45,7 @@
     align-items: center; gap: clamp(28px, 4vw, 64px);
     padding: 34px clamp(32px, 5vw, 64px) 78px;
   }
-  .text { max-width: 560px; }
+  .text { max-width: 560px; text-shadow: 0 1px 14px rgba(17,19,23,.85), 0 0 2px rgba(17,19,23,.6); }
   .slide.is-active .text { animation: rise .9s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .text h2 {
@@ -389,7 +391,7 @@ var PAPER_MS = 4000;    // time on each paper
     return { ctx: ctx, w: w, h: h };
   }
   function narrow(w) { return w <= 760; }
-  function fx(w) { return narrow(w) ? w * 0.72 : w * 0.5; }
+  function fx(w) { return narrow(w) ? w * 0.72 : w * 0.3; }
   function fy(w, h) { return narrow(w) ? h * 0.2 : h * 0.47; }
 
   var arts = {
@@ -480,8 +482,8 @@ var PAPER_MS = 4000;    // time on each paper
         this.seed(); this.acc = 0;
       },
       seed: function () {
-        var c = this.cols, r = this.rows, start = Math.floor(c * (narrow(this.w) ? 0 : 0.3));
-        for (var y = 0; y < r; y++) for (var x = 0; x < c; x++) this.grid[y * c + x] = (x >= start && Math.random() < 0.22) ? 1 : 0;
+        var c = this.cols, r = this.rows, end = narrow(this.w) ? c : Math.floor(c * 0.62);
+        for (var y = 0; y < r; y++) for (var x = 0; x < c; x++) this.grid[y * c + x] = (x < end && Math.random() < 0.22) ? 1 : 0;
         this.gens = 0;
       },
       step: function () {
