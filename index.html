@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cotler Lab — Research highlights</title>
 <script>
-  // Bone is the default theme. Add ?theme=dark to this page's address for the dark theme.
+  // Light ("bone") is the default theme; ?theme=dark in this page's address makes dark the default.
+  // The round button at the bottom right switches themes, and each visitor's choice is remembered.
   (function () {
     var t = "bone";
     try { var m = /[?&]theme=(dark|bone)(?:&|$)/.exec(location.search); if (m) t = m[1]; } catch (e) {}
+    try { var saved = localStorage.getItem("cotler-banner-theme"); if (saved === "dark" || saved === "bone") t = saved; } catch (e) {}
     document.documentElement.setAttribute("data-theme", t);
   })();
 </script>
@@ -16,10 +18,11 @@
   /* Bone theme (default) */
   :root {
     --cardw: 400px;
-    --bg-rgb: 248, 245, 238;
+    --bg-rgb: 251, 250, 246;
     --ink-rgb: 30, 30, 30;
     --accent: #a51c30;
-    --card-bg: rgba(255, 253, 249, .94);
+    --card-bg: rgba(255, 255, 255, .96);
+    --frame: inset 0 0 0 1px rgba(30, 30, 30, .08);
     --card-shadow: 0 18px 44px rgba(70, 52, 34, .13), 0 2px 6px rgba(70, 52, 34, .06);
     --ctrl-hover: rgba(30, 30, 30, .06);
     --dim-a: .62;
@@ -35,6 +38,7 @@
     --ctrl-hover: rgba(255, 255, 255, .12);
     --dim-a: .5;
     --fig-line: transparent;
+    --frame: none;
   }
   :root {
     --bg: rgb(var(--bg-rgb));
@@ -52,6 +56,7 @@
   }
 
   .carousel { position: relative; height: 100%; min-height: 400px; overflow: hidden; isolation: isolate; }
+  .carousel::after { content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; box-shadow: var(--frame); }
   .slides { list-style: none; height: 100%; }
   .slide {
     position: absolute; inset: 0; opacity: 0; visibility: hidden;
@@ -133,6 +138,17 @@
   .bar.seen i { width: 100%; background: rgba(var(--ink-rgb),.55); }
   .bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 
+  /* Light/dark switch, bottom right */
+  .mode {
+    position: absolute; z-index: 3; right: clamp(32px, 5vw, 64px); bottom: 24px;
+    width: 32px; height: 32px; border: 0; border-radius: 999px; background: none; cursor: pointer;
+    color: var(--ink); opacity: .42; display: grid; place-items: center;
+    transition: opacity .2s ease, background .2s ease;
+  }
+  .mode:hover { opacity: .9; background: var(--ctrl-hover); }
+  .mode:focus-visible { opacity: 1; outline: 2px solid var(--ink); outline-offset: 2px; }
+  .mode svg { width: 15px; height: 15px; }
+
   /* Controls */
   .controls {
     position: absolute; z-index: 3; left: clamp(32px, 5vw, 64px); bottom: 24px;
@@ -180,6 +196,7 @@
     .cs { font-size: 13px; -webkit-line-clamp: 5; }
     .cm { display: none; }
     .controls { left: 14px; bottom: 12px; }
+    .mode { right: 10px; bottom: 12px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -199,6 +216,9 @@
     <div class="dots" id="dots"></div>
     <button class="ctrl" id="next" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 2.3 11.1 8l-5.7 5.7-1.1-1.1L8.9 8 4.3 3.4z"/></svg></button>
   </div>
+  <button class="mode" id="mode" type="button" aria-label="Switch to dark background" title="Switch to dark background">
+    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.1" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.9a6.1 6.1 0 0 1 0 12.2z" fill="currentColor"/></svg>
+  </button>
   <ul class="slides" id="slides" aria-live="off"></ul>
 </section>
 
@@ -398,9 +418,24 @@ var PAPER_MS = 4000;    // time on each paper
   document.getElementById("next").addEventListener("click", function () { go(current + 1, true); });
   playBtn.addEventListener("click", function () { userPaused = !userPaused; syncPlayButton(); });
 
+  // Light/dark switch
+  var modeBtn = document.getElementById("mode");
+  function syncModeButton() {
+    var label = document.documentElement.getAttribute("data-theme") === "dark" ? "Switch to light background" : "Switch to dark background";
+    modeBtn.setAttribute("aria-label", label); modeBtn.title = label;
+  }
+  modeBtn.addEventListener("click", function () {
+    var next = document.documentElement.getAttribute("data-theme") === "dark" ? "bone" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem("cotler-banner-theme", next); } catch (e) {}
+    themeColors(); syncModeButton();
+    if (reduceMotion && activeArt) activateArt(current);
+  });
+  syncModeButton();
+
   root.addEventListener("mouseenter", function () { hoverPaused = true; });
   root.addEventListener("mouseleave", function () { hoverPaused = false; });
-  root.addEventListener("focusin", function (e) { if (e.target !== playBtn) focusPaused = true; });
+  root.addEventListener("focusin", function (e) { if (e.target !== playBtn && e.target !== modeBtn) focusPaused = true; });
   root.addEventListener("focusout", function () { focusPaused = false; });
   root.addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight") { go(current + 1, true); e.preventDefault(); }
@@ -424,8 +459,12 @@ var PAPER_MS = 4000;    // time on each paper
 
   // ---------- Background art ----------
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var DARK = document.documentElement.getAttribute("data-theme") === "dark";
-  var CRIMSON_SOFT = DARK ? "239,90,113" : "165,28,48", INK = DARK ? "245,242,237" : "30,30,30", BG = DARK ? "17,19,23" : "248,245,238";
+  var CRIMSON_SOFT, INK, BG;
+  function themeColors() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    CRIMSON_SOFT = dark ? "239,90,113" : "165,28,48"; INK = dark ? "245,242,237" : "30,30,30"; BG = dark ? "17,19,23" : "251,250,246";
+  }
+  themeColors();
 
   function sizeCanvas(c) {
     var w = c.clientWidth, h = c.clientHeight;
