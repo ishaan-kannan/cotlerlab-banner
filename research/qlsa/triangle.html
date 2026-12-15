@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum algorithms, learning theory, and quantum sensing</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<style>
+  :root { --ink: #1e1e1e; --accent: #a51c30; --line: rgba(30, 30, 30, .32); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #fff; }
+  body { display: grid; place-items: center; font-family: "Inter Variable", Inter, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  svg { width: 100%; height: 100%; max-height: 100vh; display: block; }
+  .node { fill: #fff; stroke: rgba(30, 30, 30, .14); stroke-width: 1.5; }
+  .halo { fill: #fbfaf6; }
+  .icon { color: var(--ink); }
+  .icon .acc { stroke: var(--accent); }
+  .icon .acc-fill { fill: var(--accent); }
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.8; }
+  .label { font-size: 19px; font-weight: 600; letter-spacing: -.005em; fill: var(--ink); text-anchor: middle; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 560 530" role="img" aria-labelledby="t d">
+  <title id="t">How quantum algorithms, learning theory, and quantum sensing connect</title>
+  <desc id="d">A triangle with two-way arrows between Learning Theory at the top, Quantum Sensing at the lower left, and Quantum Algorithms at the lower right.</desc>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 L9 5 L1 9" fill="none" stroke="#a51c30" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#463422" flood-opacity=".10"/>
+    </filter>
+  </defs>
+
+  <!-- Edges: each arrow points both ways -->
+  <path class="edge" d="M 232 204 Q 184 252 160 316" marker-start="url(#head)" marker-end="url(#head)"/>
+  <path class="edge" d="M 328 204 Q 376 252 400 316" marker-start="url(#head)" marker-end="url(#head)"/>
+  <path class="edge" d="M 202 392 Q 280 406 358 392" marker-start="url(#head)" marker-end="url(#head)"/>
+
+  <!-- Nodes -->
+  <g id="n-learning" transform="translate(280 128)"></g>
+  <g id="n-sensing" transform="translate(112 392)"></g>
+  <g id="n-algorithms" transform="translate(448 392)"></g>
+
+  <text class="label" x="280" y="30">Learning Theory</text>
+  <text class="label" x="112" y="506">Quantum Sensing</text>
+  <text class="label" x="448" y="506">Quantum Algorithms</text>
+</svg>
+<script src="icons.js"></script>
+<script>
+  (function () {
+    var R = 72, S = 102;
+    ["learning", "sensing", "algorithms"].forEach(function (k) {
+      var g = document.getElementById("n-" + k);
+      g.innerHTML =
+        '<circle class="halo" r="' + (R + 10) + '"/>' +
+        '<circle class="node" r="' + R + '" filter="url(#soft)"/>' +
+        '<svg class="icon" x="' + (-S / 2) + '" y="' + (-S / 2) + '" width="' + S + '" height="' + S + '" viewBox="0 0 120 120">' +
+        window.QLSA_ICONS[k] + '</svg>';
+    });
+  })();
+</script>
+</body>
+</html>

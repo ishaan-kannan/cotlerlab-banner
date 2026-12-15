@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Learning, Sensing, and Algorithms</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<!-- Page header for the Quantum Learning, Sensing, and Algorithms research page:
+     the title over the home page's Bloch-sphere animation, which fades out quickly
+     toward the bottom so the text below it stays clean. -->
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #fff; }
+  body { font-family: "Inter Variable", Inter, "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .band { position: relative; height: 100%; border-radius: 16px 16px 0 0; overflow: hidden; isolation: isolate;
+    background: linear-gradient(180deg, #fbfaf6 0%, #fbfaf6 45%, #ffffff 100%); }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+  .veil { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 30%, rgba(255,255,255,.78) 68%, #fff 92%),
+      linear-gradient(90deg, rgba(251,250,246,.62) 0%, rgba(251,250,246,.40) 45%, rgba(251,250,246,.15) 75%, rgba(251,250,246,.35) 100%); }
+  h1 { position: absolute; z-index: 2; left: 0; right: 30%; bottom: 30px;
+    font-size: clamp(26px, 6vw, 46px); line-height: 1.08; font-weight: 600; letter-spacing: -.018em; color: #1e1e1e;
+    text-wrap: balance; text-shadow: 0 0 18px rgba(251,250,246,.95), 0 0 3px rgba(251,250,246,.9); }
+  @media (max-width: 520px) { h1 { right: 6%; bottom: 22px; } }
+</style>
+</head>
+<body>
+<div class="band">
+  <canvas id="art" aria-hidden="true"></canvas>
+  <div class="veil"></div>
+  <h1>Quantum Learning, Sensing, and Algorithms</h1>
+</div>
+<script>
+(function () {
+  var c = document.getElementById("art"), ctx = c.getContext("2d");
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var INK = "30,30,30", ACC = "165,28,48", BG = "251,250,246";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size() {
+    var w = c.clientWidth, h = c.clientHeight;
+    if (c.width !== Math.round(w * DPR) || c.height !== Math.round(h * DPR)) { c.width = Math.round(w * DPR); c.height = Math.round(h * DPR); }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); return [w, h];
+  }
+  function draw(t) {
+    var s = size(), w = s[0], h = s[1];
+    ctx.clearRect(0, 0, w, h);
+    var narrow = w < 520;
+    var cy0 = h * 0.42, span = h * 0.62, top = cy0 - span / 2, tones = [1.0, 1.6, 2.3, 3.1, 4.0, 5.2], k, x;
+    for (k = 0; k < tones.length; k++) {
+      var y0 = top + span * (k + 0.5) / tones.length;
+      ctx.beginPath();
+      for (x = 0; x <= w; x += 4) {
+        var y = y0 + 5 * Math.sin((x / w) * tones[k] * 12 - t * (0.6 + 0.25 * k));
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = "rgba(" + INK + ",.10)"; ctx.lineWidth = 1; ctx.stroke();
+    }
+    ctx.beginPath();
+    for (x = 0; x <= w; x += 3) {
+      var sg = Math.sin((x / w) * 1.6 * 12 - t) + 0.7 * Math.sin((x / w) * 3.1 * 12 - t * 1.35 + 1.1) + 0.5 * Math.sin((x / w) * 5.2 * 12 - t * 1.85 + 2.3);
+      var yy = cy0 + sg * span * 0.13;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.strokeStyle = "rgba(" + ACC + ",.55)"; ctx.lineWidth = 1.8; ctx.stroke();
+    var cx = narrow ? w * 0.80 : w * 0.80, R = Math.min(h * 0.33, w * 0.16);
+    ctx.fillStyle = "rgba(" + BG + ",.7)"; ctx.beginPath(); ctx.arc(cx, cy0, R, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "rgba(" + INK + ",.45)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(" + INK + ",.22)";
+    ctx.beginPath(); ctx.ellipse(cx, cy0, R, R * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy0 - R); ctx.lineTo(cx, cy0 + R); ctx.stroke();
+    var phi = t * 1.1, theta = 1.0 + 0.25 * Math.sin(t * 0.7);
+    var vx = cx + R * Math.sin(theta) * Math.cos(phi), vy = cy0 - R * Math.cos(theta) + R * 0.28 * Math.sin(theta) * Math.sin(phi);
+    ctx.beginPath();
+    for (var a = 0; a <= Math.PI * 2 + 0.01; a += 0.1) {
+      var px = cx + R * Math.sin(theta) * Math.cos(a), py = cy0 - R * Math.cos(theta) + R * 0.28 * Math.sin(theta) * Math.sin(a);
+      if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = "rgba(" + ACC + ",.3)"; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(cx, cy0); ctx.lineTo(vx, vy); ctx.strokeStyle = "rgba(" + ACC + ",.9)"; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fillStyle = "rgba(" + ACC + ",.95)"; ctx.fill();
+  }
+  var t = 0, last = null, visible = true;
+  document.addEventListener("visibilitychange", function () { visible = !document.hidden; });
+  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(c);
+  function loop(ts) {
+    var dt = last === null ? 0 : Math.min((ts - last) / 1000, 0.1); last = ts;
+    if (visible) { t += dt; draw(t); }
+    requestAnimationFrame(loop);
+  }
+  if (reduce) { draw(2.2); window.addEventListener("resize", function () { draw(2.2); }); }
+  else requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
