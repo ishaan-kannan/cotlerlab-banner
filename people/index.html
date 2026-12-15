@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cotler Group — People</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<!--
+  People list shown on the Cotler Group "People" page (embedded with an iframe).
+  To add someone: copy one <li class="person"> block, change the text, and put a square
+  photo (about 400 x 400 px, .jpg) in this folder. Without a photo, use the
+  <div class="photo initials"> line instead of the <img> line.
+  If the list gets taller, raise the iframe height on the People page.
+-->
+<style>
+  :root {
+    --ink: #1e1e1e;
+    --muted: #5b5b5b;
+    --line: #e7e7e7;
+    --link: #2a659c;
+    --chip: #f3f3f4;
+    --crimson: #a51c30;
+    --photo: 168px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; color: var(--ink); }
+  body {
+    font-family: "Inter Variable", Inter, "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased; line-height: 1.5; font-size: 16px;
+  }
+  section + section { margin-top: 44px; }
+  h2 { font-size: 28px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; margin-bottom: 8px; }
+  .people { list-style: none; }
+
+  .person {
+    display: grid; grid-template-columns: var(--photo) minmax(0, 1fr); gap: 32px; align-items: center;
+    padding: 24px 0; border-bottom: 1px solid var(--line);
+  }
+  .person:last-child { border-bottom: 0; }
+  .photo {
+    width: var(--photo); height: var(--photo); border-radius: 14px; object-fit: cover; display: block;
+    background: var(--chip);
+  }
+  .initials {
+    display: grid; place-items: center; font-size: 46px; font-weight: 500; letter-spacing: .02em; color: #7a7a7a;
+  }
+
+  .name { font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -.005em; }
+  .role { color: var(--muted); margin-top: 2px; }
+  .contact { margin-top: 10px; font-size: 15px; overflow-wrap: anywhere; }
+  .contact .sep { color: #b7b7b7; margin: 0 7px; }
+  a { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--crimson); }
+  a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 3px; }
+
+  .areas-label { margin-top: 14px; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #707070; }
+  .areas { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .areas a {
+    display: inline-block; font-size: 13.5px; line-height: 1.4; padding: 4px 12px; border-radius: 999px;
+    background: var(--chip); color: var(--ink); text-decoration: none; border: 1px solid transparent;
+    transition: border-color .15s ease, color .15s ease;
+  }
+  .areas a:hover { border-color: var(--crimson); color: var(--crimson); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 600px) {
+    :root { --photo: 92px; }
+    h2 { font-size: 24px; }
+    .person { gap: 18px; align-items: start; padding: 20px 0; }
+    .photo { border-radius: 10px; }
+    .initials { font-size: 28px; }
+    .name { font-size: 19px; }
+    .role, .contact { font-size: 14px; }
+    .contact .sep { margin: 0 5px; }
+    .areas-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .areas { gap: 6px; margin-top: 10px; }
+    .areas a { font-size: 12.5px; padding: 3px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<section aria-labelledby="pi">
+  <h2 id="pi">Principal Investigator</h2>
+  <ul class="people">
+    <li class="person">
+      <img class="photo" src="jordan-cotler.jpg" alt="Jordan Cotler" width="168" height="168">
+      <div>
+        <h3 class="name">Jordan Cotler</h3>
+        <p class="role">Assistant Professor of Physics</p>
+        <p class="contact"><a href="mailto:jcotler@fas.harvard.edu">jcotler@fas.harvard.edu</a><span class="sep" aria-hidden="true">·</span><a href="https://www.physics.harvard.edu/people/facpages/cotler" target="_blank" rel="noopener">Harvard Physics profile<span class="sr"> (opens in a new tab)</span></a></p>
+        <p class="areas-label">Research areas</p>
+        <ul class="areas">
+          <li><a data-page="/research/quantum-learning-sensing-algorithms">Quantum Learning, Sensing, and Algorithms</a></li>
+          <li><a data-page="/research/quantum-gravity">Quantum Gravity</a></li>
+          <li><a data-page="/research/origins-of-life">Origins of Life</a></li>
+          <li><a data-page="/research/chaos-computation">Chaos &amp; Computation</a></li>
+        </ul>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<section aria-labelledby="grad">
+  <h2 id="grad">Graduate Students</h2>
+  <ul class="people">
+    <li class="person">
+      <img class="photo" src="luke-coffman.jpg" alt="Luke Coffman" width="168" height="168">
+      <div>
+        <h3 class="name">Luke Coffman</h3>
+        <p class="role">Graduate Student</p>
+        <p class="contact"><a href="mailto:lukecoffman@fas.harvard.edu">lukecoffman@fas.harvard.edu</a></p>
+        <p class="areas-label">Research areas</p>
+        <ul class="areas">
+          <li><a data-page="/research/chaos-computation">Chaos &amp; Computation</a></li>
+          <li><a data-page="/research/quantum-learning-sensing-algorithms">Quantum Learning, Sensing, and Algorithms</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="person">
+      <img class="photo" src="ishaan-kannan.jpg" alt="Ishaan Kannan" width="168" height="168">
+      <div>
+        <h3 class="name">Ishaan Kannan</h3>
+        <p class="role">Graduate Student</p>
+        <p class="contact"><a href="mailto:ishaan_kannan@g.harvard.edu">ishaan_kannan@g.harvard.edu</a></p>
+        <p class="areas-label">Research areas</p>
+        <ul class="areas">
+          <li><a data-page="/research/quantum-learning-sensing-algorithms">Quantum Learning, Sensing, and Algorithms</a></li>
+        </ul>
+      </div>
+    </li>
+    <li class="person">
+      <div class="photo initials" role="img" aria-label="Julian Rubinfien (photo coming soon)">JR</div>
+      <div>
+        <h3 class="name">Julian Rubinfien</h3>
+        <p class="role">Graduate Student</p>
+        <p class="contact"><a href="mailto:jrubinfien@g.harvard.edu">jrubinfien@g.harvard.edu</a></p>
+        <p class="areas-label">Research areas</p>
+        <ul class="areas">
+          <li><a data-page="/research/origins-of-life">Origins of Life</a></li>
+          <li><a data-page="/research/chaos-computation">Chaos &amp; Computation</a></li>
+        </ul>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<script>
+  // Research-area links open the matching page of the site this list is embedded in.
+  (function () {
+    var site = "https://prod-cotlerlab.drupalsites.harvard.edu";
+    try { if (location.ancestorOrigins && location.ancestorOrigins.length) site = location.ancestorOrigins[0]; }
+    catch (e) {}
+    if (site === "https://prod-cotlerlab.drupalsites.harvard.edu" && document.referrer) {
+      try { site = new URL(document.referrer).origin; } catch (e) {}
+    }
+    var links = document.querySelectorAll("a[data-page]");
+    for (var i = 0; i < links.length; i++) {
+      links[i].href = site + links[i].getAttribute("data-page");
+      links[i].target = "_top";
+    }
+  })();
+</script>
+</body>
+</html>
