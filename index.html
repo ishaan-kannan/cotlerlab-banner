@@ -1,20 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="bone">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cotler Lab — Research highlights</title>
+<script>
+  // Bone is the default theme. Add ?theme=dark to this page's address for the dark theme.
+  (function () {
+    var t = "bone";
+    try { var m = /[?&]theme=(dark|bone)(?:&|$)/.exec(location.search); if (m) t = m[1]; } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
 <style>
+  /* Bone theme (default) */
   :root {
-    --bg: #111317;
-    --ink: #f5f2ed;
-    --muted: rgba(245, 242, 237, .72);
-    --soft: rgba(245, 242, 237, .88);
-    --faint: rgba(245, 242, 237, .26);
-    --line: rgba(245, 242, 237, .14);
-    --crimson: #c4122f;
-    --crimson-soft: #ef5a71;
     --cardw: 400px;
+    --bg-rgb: 242, 237, 228;
+    --ink-rgb: 30, 30, 30;
+    --accent: #a51c30;
+    --card-bg: rgba(255, 253, 249, .94);
+    --card-shadow: 0 18px 44px rgba(70, 52, 34, .13), 0 2px 6px rgba(70, 52, 34, .06);
+    --ctrl-hover: rgba(30, 30, 30, .06);
+    --dim-a: .62;
+    --fig-line: rgba(30, 30, 30, .1);
+  }
+  /* Dark theme (?theme=dark) */
+  html[data-theme="dark"] {
+    --bg-rgb: 17, 19, 23;
+    --ink-rgb: 245, 242, 237;
+    --accent: #ef5a71;
+    --card-bg: rgba(24, 26, 32, .86);
+    --card-shadow: 0 24px 60px rgba(0, 0, 0, .38);
+    --ctrl-hover: rgba(255, 255, 255, .12);
+    --dim-a: .5;
+    --fig-line: transparent;
+  }
+  :root {
+    --bg: rgb(var(--bg-rgb));
+    --ink: rgb(var(--ink-rgb));
+    --muted: rgba(var(--ink-rgb), .72);
+    --soft: rgba(var(--ink-rgb), .88);
+    --faint: rgba(var(--ink-rgb), .26);
+    --line: rgba(var(--ink-rgb), .14);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
   html, body { height: 100%; background: var(--bg); color: var(--ink); }
@@ -34,8 +62,8 @@
   .slide::after {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background:
-      linear-gradient(0deg, rgba(17,19,23,.8) 0%, rgba(17,19,23,0) 24%),
-      linear-gradient(90deg, rgba(17,19,23,.5) 0%, rgba(17,19,23,.34) 26%, rgba(17,19,23,.5) 46%, rgba(17,19,23,.86) 66%, rgba(17,19,23,.94) 100%);
+      linear-gradient(0deg, rgba(var(--bg-rgb),.8) 0%, rgba(var(--bg-rgb),0) 24%),
+      linear-gradient(90deg, rgba(var(--bg-rgb),.5) 0%, rgba(var(--bg-rgb),.34) 26%, rgba(var(--bg-rgb),.5) 46%, rgba(var(--bg-rgb),.86) 66%, rgba(var(--bg-rgb),.94) 100%);
   }
 
   /* Two columns: the question on the left, the paper card on the right */
@@ -45,7 +73,7 @@
     align-items: center; gap: clamp(28px, 4vw, 64px);
     padding: 34px clamp(32px, 5vw, 64px) 78px;
   }
-  .text { max-width: 560px; text-shadow: 0 1px 14px rgba(17,19,23,.85), 0 0 2px rgba(17,19,23,.6); }
+  .text { max-width: 560px; text-shadow: 0 1px 14px rgba(var(--bg-rgb),.85), 0 0 2px rgba(var(--bg-rgb),.6); }
   .slide.is-active .text { animation: rise .9s ease both; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   .text h2 {
@@ -53,9 +81,9 @@
     margin-bottom: 18px; text-wrap: balance;
   }
   .text h2 a { color: inherit; text-decoration: none; }
-  .text h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--crimson-soft); text-underline-offset: 7px; }
+  .text h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--accent); text-underline-offset: 7px; }
   .text h2 a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-  .text h2 .go { display: inline-block; font-weight: 300; color: var(--crimson-soft); opacity: .7; transition: transform .2s ease, opacity .2s ease; }
+  .text h2 .go { display: inline-block; font-weight: 300; color: var(--accent); opacity: .7; transition: transform .2s ease, opacity .2s ease; }
   .text h2 a:hover .go { transform: translateX(5px); opacity: 1; }
   .text .q {
     font-size: clamp(18px, 1.85vw, 24px); line-height: 1.4; font-weight: 300; color: var(--soft);
@@ -68,13 +96,13 @@
   .card {
     grid-area: 1 / 1; position: relative; display: flex; flex-direction: column;
     padding: 16px 16px 15px; border-radius: 10px;
-    background: rgba(24, 26, 32, .86); border: 1px solid var(--line);
-    box-shadow: 0 24px 60px rgba(0,0,0,.38);
+    background: var(--card-bg); border: 1px solid var(--line);
+    box-shadow: var(--card-shadow);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s, border-color .2s ease;
   }
   .card.on { opacity: 1; visibility: visible; transition: opacity .5s ease, border-color .2s ease; }
-  .card:hover { border-color: rgba(245,242,237,.36); }
+  .card:hover { border-color: rgba(var(--ink-rgb),.36); }
   .ct {
     font-size: 16.5px; line-height: 1.3; font-weight: 600; letter-spacing: -.005em;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -84,16 +112,16 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ct a:focus-visible { outline: none; }
   .card:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .card:hover .ct a { text-decoration: underline; text-decoration-color: var(--crimson-soft); text-underline-offset: 3px; }
-  .fig { position: relative; margin: 12px 0; aspect-ratio: 2 / 1; background: #fff; border-radius: 6px; overflow: hidden; }
+  .card:hover .ct a { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  .fig { position: relative; margin: 12px 0; aspect-ratio: 2 / 1; background: #fff; border-radius: 6px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--fig-line); }
   .fig img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; display: block; }
   .card.nofig .fig { display: none; }
   .cs {
     font-size: 14px; line-height: 1.5; color: var(--muted);
     display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .cm { margin-top: auto; padding-top: 10px; font-size: 12px; line-height: 1.35; color: rgba(245,242,237,.5); }
-  .cm span { color: var(--crimson-soft); }
+  .cm { margin-top: auto; padding-top: 10px; font-size: 12px; line-height: 1.35; color: rgba(var(--ink-rgb), var(--dim-a)); }
+  .cm span { color: var(--accent); }
 
   .bars { display: flex; gap: 6px; padding: 0 2px; }
   .bars.single { display: none; }
@@ -102,7 +130,7 @@
   .bar::before { right: 0; background: var(--faint); }
   .bar i { width: 0; background: var(--ink); }
   .bar[aria-current="true"] i { width: var(--p, 0%); }
-  .bar.seen i { width: 100%; background: rgba(245,242,237,.55); }
+  .bar.seen i { width: 100%; background: rgba(var(--ink-rgb),.55); }
   .bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 
   /* Controls */
@@ -116,17 +144,17 @@
     position: relative; display: block; width: 9px; height: 9px; border-radius: 999px; overflow: hidden;
     background: var(--faint); transition: width .35s ease, background .35s ease;
   }
-  .dot:hover span { background: rgba(245,242,237,.55); }
+  .dot:hover span { background: rgba(var(--ink-rgb),.55); }
   .dot[aria-current="true"] { width: 48px; }
-  .dot[aria-current="true"] span { width: 36px; background: rgba(245,242,237,.28); }
+  .dot[aria-current="true"] span { width: 36px; background: rgba(var(--ink-rgb),.28); }
   .dot i { position: absolute; inset: 0; width: 0; background: var(--ink); border-radius: 999px; }
   .dot[aria-current="true"] i { width: var(--progress, 0%); }
   .ctrl {
     width: 32px; height: 32px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--faint); background: rgba(17,19,23,.55); color: var(--ink);
+    border: 1px solid var(--faint); background: rgba(var(--bg-rgb),.55); color: var(--ink);
     display: grid; place-items: center; transition: background .2s ease, border-color .2s ease;
   }
-  .ctrl:hover { background: rgba(255,255,255,.12); border-color: rgba(245,242,237,.6); }
+  .ctrl:hover { background: var(--ctrl-hover); border-color: rgba(var(--ink-rgb),.6); }
   .ctrl svg { width: 13px; height: 13px; fill: currentColor; }
   .dot:focus-visible, .ctrl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 
@@ -138,7 +166,7 @@
 
   /* Phones and narrow frames: stack the question above the card */
   @media (max-width: 760px) {
-    .slide::after { background: linear-gradient(180deg, rgba(17,19,23,.55) 0%, rgba(17,19,23,.82) 38%, rgba(17,19,23,.94) 100%); }
+    .slide::after { background: linear-gradient(180deg, rgba(var(--bg-rgb),.55) 0%, rgba(var(--bg-rgb),.82) 38%, rgba(var(--bg-rgb),.94) 100%); }
     .stage {
       grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start;
       gap: 16px; padding: 22px 20px 64px;
@@ -396,7 +424,8 @@ var PAPER_MS = 4000;    // time on each paper
 
   // ---------- Background art ----------
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var CRIMSON_SOFT = "239,90,113", INK = "245,242,237";
+  var DARK = document.documentElement.getAttribute("data-theme") === "dark";
+  var CRIMSON_SOFT = DARK ? "239,90,113" : "165,28,48", INK = DARK ? "245,242,237" : "30,30,30", BG = DARK ? "17,19,23" : "242,237,228";
 
   function sizeCanvas(c) {
     var w = c.clientWidth, h = c.clientHeight;
@@ -434,7 +463,7 @@ var PAPER_MS = 4000;    // time on each paper
         }
         ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",.7)"; ctx.lineWidth = 2; ctx.stroke();
         var cx = fx(w), cy = cy0, R = Math.min(h * (narrow(w) ? 0.15 : 0.25), w * 0.18);
-        ctx.fillStyle = "rgba(17,19,23,.55)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(" + BG + ",.55)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "rgba(" + INK + ",.5)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
         ctx.strokeStyle = "rgba(" + INK + ",.26)";
         ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
