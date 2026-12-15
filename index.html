@@ -52,6 +52,11 @@
     font-size: clamp(30px, 3.5vw, 46px); line-height: 1.06; font-weight: 600; letter-spacing: -.015em;
     margin-bottom: 18px; text-wrap: balance;
   }
+  .text h2 a { color: inherit; text-decoration: none; }
+  .text h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--crimson-soft); text-underline-offset: 7px; }
+  .text h2 a:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+  .text h2 .go { display: inline-block; font-weight: 300; color: var(--crimson-soft); opacity: .7; transition: transform .2s ease, opacity .2s ease; }
+  .text h2 a:hover .go { transform: translateX(5px); opacity: 1; }
   .text .q {
     font-size: clamp(18px, 1.85vw, 24px); line-height: 1.4; font-weight: 300; color: var(--soft);
     max-width: 30ch; text-wrap: pretty;
@@ -178,6 +183,7 @@
 var SLIDES = [
   {
     art: "sensing",
+    page: "/research/quantum-learning-sensing-algorithms",
     title: "Quantum Learning, Sensing, and Algorithms",
     question: "How can quantum technology change the way we learn about the natural world?",
     papers: [
@@ -197,6 +203,7 @@ var SLIDES = [
   },
   {
     art: "gravity",
+    page: "/research/quantum-gravity",
     title: "Quantum Gravity",
     question: "How can we unify quantum mechanics and gravity in de Sitter space?",
     papers: [
@@ -210,6 +217,7 @@ var SLIDES = [
   },
   {
     art: "life",
+    page: "/research/origins-of-life",
     title: "Origins of Life",
     question: "What are the underlying mathematical properties that give rise to systems that self-replicate and evolve?",
     papers: [
@@ -220,6 +228,7 @@ var SLIDES = [
   },
   {
     art: "chaos",
+    page: "/research/chaos-computation",
     title: "Chaos & Computation",
     question: "How do dynamical systems perform computation, and what is the quantum-mechanical description of chaos?",
     papers: [
@@ -232,6 +241,13 @@ var SLIDES = [
     ]
   }
 ];
+
+// Lab website the topic headings link to (the page embedding this banner, if known)
+var SITE = (function () {
+  try { if (location.ancestorOrigins && location.ancestorOrigins.length) return location.ancestorOrigins[0]; } catch (e) {}
+  try { if (document.referrer) return new URL(document.referrer).origin; } catch (e) {}
+  return "https://prod-cotlerlab.drupalsites.harvard.edu";
+})();
 
 var SLIDE_MS = 12000;   // time on each research area
 var PAPER_MS = 4000;    // time on each paper
@@ -270,7 +286,7 @@ var PAPER_MS = 4000;    // time on each paper
     return '<li class="slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + n + ': ' + esc(s.title) + '">' +
       '<canvas aria-hidden="true"></canvas>' +
       '<div class="stage">' +
-        '<div class="text"><h2>' + esc(s.title) + '</h2><p class="q">' + esc(s.question) + '</p></div>' +
+        '<div class="text"><h2><a class="topic" href="' + esc(SITE + s.page) + '" target="_top">' + esc(s.title) + '\u00a0<span class="go" aria-hidden="true">\u2192</span></a></h2><p class="q">' + esc(s.question) + '</p></div>' +
         '<div class="papers"><div class="stack">' + cards + '</div>' +
         '<div class="bars' + (s.papers.length < 2 ? ' single' : '') + '">' + bars + '</div></div>' +
       '</div></li>';
