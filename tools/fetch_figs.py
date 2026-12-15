@@ -27,6 +27,15 @@ FIGS = [
      (0, 0, 0.497, 1), [("rect", 0, 0, 0.058, 0.09)]),
     ("2401.13595", "https://arxiv.org/html/2401.13595v1/duality_map_figure_v4.svg",
      (0, 0, 1, 1), []),  # all panels: (b) shows the emergent force vs. gravity
+    # Quantum sensing (research page publications box; full Figure 1 for each)
+    ("2612.06205", "https://arxiv.org/html/2612.06205v1/fig1.png", (0, 0, 1, 1), []),
+    ("2607.27342", "https://arxiv.org/html/2607.27342v1/Sensing_NoGoes_Fig_Draft_2.png", (0, 0, 1, 1), []),
+    ("2605.02057", "https://arxiv.org/html/2605.02057v2/Injection_Fig_1.png", (0, 0, 1, 1), []),
+    ("2602.17591", "https://arxiv.org/html/2602.17591v2/QSL_EM_Field.png", (0, 0, 1, 1), []),
+    ("2102.02060", "https://arxiv.org/html/2102.02060v1/fig1.svg", (0, 0, 1, 1), []),
+    ("2009.08217", "https://arxiv.org/html/2009.08217v1/2setup.svg", (0, 0, 1, 1), []),
+    ("1905.01823", "https://arxiv.org/html/1905.01823v2/fig1-new-01.png", (0, 0, 1, 1), []),
+    ("1607.05719", "https://arxiv.org/html/1607.05719v2/HBTbasicSetup.png", (0, 0, 1, 1), []),
     # Quantum gravity
     ("2401.01925", "https://arxiv.org/html/2401.01925v4/amps1.png", (0, 0, 1, 1), []),
     ("2506.20547", "https://arxiv.org/html/2506.20547v2/conceptual.png", (0, 0, 1, 1), []),
