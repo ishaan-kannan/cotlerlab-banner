@@ -4,38 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cotler Lab — Research highlights</title>
-
 <style>
   :root {
     --bg: #111317;
     --ink: #f5f2ed;
-    --muted: rgba(245, 242, 237, .74);
-    --faint: rgba(245, 242, 237, .28);
+    --muted: rgba(245, 242, 237, .72);
+    --soft: rgba(245, 242, 237, .88);
+    --faint: rgba(245, 242, 237, .26);
+    --line: rgba(245, 242, 237, .14);
     --crimson: #c4122f;
     --crimson-soft: #ef5a71;
-    --line: rgba(245, 242, 237, .16);
-    --interval: 7000;
+    --cardw: 400px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
   html, body { height: 100%; background: var(--bg); color: var(--ink); }
   body {
     font-family: "Helvetica Neue", Helvetica, Arial, system-ui, -apple-system, "Segoe UI", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    overflow: hidden;
+    -webkit-font-smoothing: antialiased; overflow: hidden;
   }
 
-  .carousel { position: relative; height: 100%; min-height: 380px; overflow: hidden; isolation: isolate; outline: none; }
-
-  /* Brand line, constant across slides */
-  .brand {
-    position: absolute; z-index: 3; top: 26px; left: 56px; right: 56px;
-    font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
-    display: flex; align-items: center; gap: 12px; pointer-events: none;
-  }
-  .brand strong { color: var(--ink); font-weight: 700; }
-  .brand .sep { width: 1px; height: 12px; background: var(--faint); }
-
-  /* Slides */
+  .carousel { position: relative; height: 100%; min-height: 400px; overflow: hidden; isolation: isolate; }
   .slides { list-style: none; height: 100%; }
   .slide {
     position: absolute; inset: 0; opacity: 0; visibility: hidden;
@@ -45,209 +33,273 @@
   .slide canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
   .slide::after {
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-    background: linear-gradient(90deg, rgba(17,19,23,.97) 0%, rgba(17,19,23,.9) 36%, rgba(17,19,23,.45) 64%, rgba(17,19,23,.05) 100%);
+    background: linear-gradient(90deg, rgba(17,19,23,.95) 0%, rgba(17,19,23,.82) 32%, rgba(17,19,23,.28) 56%, rgba(17,19,23,.5) 100%);
   }
 
-  .content {
-    position: relative; z-index: 2; height: 100%; max-width: 780px;
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 64px 56px 84px;
+  /* Two columns: the question on the left, the paper card on the right */
+  .stage {
+    position: relative; z-index: 2; height: 100%;
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--cardw);
+    align-items: center; gap: clamp(28px, 4vw, 64px);
+    padding: 34px clamp(32px, 5vw, 64px) 78px;
   }
-  .kicker {
-    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
-    font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
+  .text { max-width: 560px; }
+  .slide.is-active .text { animation: rise .9s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .text h2 {
+    font-size: clamp(30px, 3.5vw, 46px); line-height: 1.06; font-weight: 600; letter-spacing: -.015em;
+    margin-bottom: 18px; text-wrap: balance;
   }
-  .kicker::before { content: ""; width: 32px; height: 3px; background: var(--crimson); }
-  .slide h2 {
-    font-size: clamp(26px, 3.4vw, 40px); line-height: 1.08; font-weight: 600; letter-spacing: -.012em;
-    margin-bottom: 12px;
+  .text .q {
+    font-size: clamp(18px, 1.85vw, 24px); line-height: 1.4; font-weight: 300; color: var(--soft);
+    max-width: 30ch; text-wrap: pretty;
   }
-  .blurb { font-size: clamp(14px, 1.45vw, 17px); line-height: 1.5; color: var(--muted); max-width: 60ch; margin-bottom: 18px; }
 
-  .papers-label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-  .papers { list-style: none; display: grid; gap: 7px; max-width: 600px; }
-  .papers a {
-    display: block; padding: 8px 13px; text-decoration: none; color: var(--ink);
-    background: rgba(255,255,255,.045); border: 1px solid var(--line); border-left: 3px solid var(--crimson);
-    border-radius: 2px; transition: background .2s ease, border-color .2s ease;
+  /* Paper card */
+  .papers { display: flex; flex-direction: column; gap: 12px; }
+  .stack { display: grid; }
+  .card {
+    grid-area: 1 / 1; position: relative; display: flex; flex-direction: column;
+    padding: 16px 16px 15px; border-radius: 10px;
+    background: rgba(24, 26, 32, .86); border: 1px solid var(--line);
+    box-shadow: 0 24px 60px rgba(0,0,0,.38);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden; transition: opacity .5s ease, visibility 0s linear .5s, border-color .2s ease;
   }
-  .papers a:hover { background: rgba(255,255,255,.11); border-color: rgba(245,242,237,.42); border-left-color: var(--crimson-soft); }
-  .papers a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-  .papers .t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
-  .papers .t::after { content: " \2197"; color: var(--crimson-soft); font-weight: 400; }
-  .papers .m { display: block; margin-top: 2px; font-size: 12.5px; line-height: 1.35; color: var(--muted); }
+  .card.on { opacity: 1; visibility: visible; transition: opacity .5s ease, border-color .2s ease; }
+  .card:hover { border-color: rgba(245,242,237,.36); }
+  .ct {
+    font-size: 16.5px; line-height: 1.3; font-weight: 600; letter-spacing: -.005em;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .ct a { color: var(--ink); text-decoration: none; }
+  .ct a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+  .ct a:focus-visible { outline: none; }
+  .card:focus-within { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .card:hover .ct a { text-decoration: underline; text-decoration-color: var(--crimson-soft); text-underline-offset: 3px; }
+  .fig { position: relative; margin: 12px 0; aspect-ratio: 2 / 1; background: #fff; border-radius: 6px; overflow: hidden; }
+  .fig img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; display: block; }
+  .card.nofig .fig { display: none; }
+  .cs {
+    font-size: 14px; line-height: 1.5; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .cm { margin-top: auto; padding-top: 10px; font-size: 12px; line-height: 1.35; color: rgba(245,242,237,.5); }
+  .cm span { color: var(--crimson-soft); }
+
+  .bars { display: flex; gap: 6px; padding: 0 2px; }
+  .bars.single { display: none; }
+  .bar { flex: 1; height: 14px; border: 0; background: none; cursor: pointer; position: relative; }
+  .bar::before, .bar i { content: ""; position: absolute; left: 0; top: 6px; height: 2px; border-radius: 2px; }
+  .bar::before { right: 0; background: var(--faint); }
+  .bar i { width: 0; background: var(--ink); }
+  .bar[aria-current="true"] i { width: var(--p, 0%); }
+  .bar.seen i { width: 100%; background: rgba(245,242,237,.55); }
+  .bar:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
 
   /* Controls */
   .controls {
-    position: absolute; z-index: 3; left: 56px; right: 56px; bottom: 26px;
-    display: flex; align-items: center; gap: 18px;
+    position: absolute; z-index: 3; left: clamp(32px, 5vw, 64px); bottom: 24px;
+    display: flex; align-items: center; gap: 10px;
   }
-  .dots { display: flex; align-items: center; gap: 4px; }
-  .dot {
-    position: relative; width: 26px; height: 26px; border: 0; background: none; cursor: pointer;
-    display: grid; place-items: center;
-  }
+  .dots { display: flex; align-items: center; gap: 2px; }
+  .dot { position: relative; width: 24px; height: 26px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
   .dot span {
-    position: relative; display: block; width: 10px; height: 10px; border-radius: 999px; overflow: hidden;
+    position: relative; display: block; width: 9px; height: 9px; border-radius: 999px; overflow: hidden;
     background: var(--faint); transition: width .35s ease, background .35s ease;
   }
   .dot:hover span { background: rgba(245,242,237,.55); }
-  .dot[aria-current="true"] span { width: 34px; background: rgba(245,242,237,.3); }
-  .dot[aria-current="true"] { width: 50px; }
+  .dot[aria-current="true"] { width: 48px; }
+  .dot[aria-current="true"] span { width: 36px; background: rgba(245,242,237,.28); }
   .dot i { position: absolute; inset: 0; width: 0; background: var(--ink); border-radius: 999px; }
   .dot[aria-current="true"] i { width: var(--progress, 0%); }
-  .dot:focus-visible, .ctrl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 6px; }
-
   .ctrl {
-    width: 34px; height: 34px; border-radius: 999px; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 999px; cursor: pointer;
     border: 1px solid var(--faint); background: rgba(17,19,23,.55); color: var(--ink);
     display: grid; place-items: center; transition: background .2s ease, border-color .2s ease;
   }
   .ctrl:hover { background: rgba(255,255,255,.12); border-color: rgba(245,242,237,.6); }
-  .ctrl svg { width: 14px; height: 14px; fill: currentColor; }
-  .spacer { flex: 1; }
-  .arrows { display: flex; gap: 8px; }
+  .ctrl svg { width: 13px; height: 13px; fill: currentColor; }
+  .dot:focus-visible, .ctrl:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 1000px) {
+    :root { --cardw: 340px; }
+    .ct { font-size: 15.5px; }
+    .cs { font-size: 13.5px; }
+  }
 
-  /* Narrow screens: art sits behind the text, less copy */
-  @media (max-width: 960px) {
-    .slide::after { background: linear-gradient(180deg, rgba(17,19,23,.7) 0%, rgba(17,19,23,.86) 45%, rgba(17,19,23,.94) 100%); }
+  /* Phones and narrow frames: stack the question above the card */
+  @media (max-width: 760px) {
+    .slide::after { background: linear-gradient(180deg, rgba(17,19,23,.55) 0%, rgba(17,19,23,.82) 38%, rgba(17,19,23,.94) 100%); }
+    .stage {
+      grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start;
+      gap: 16px; padding: 22px 20px 64px;
+    }
+    .text h2 { font-size: 26px; margin-bottom: 8px; }
+    .text .q { font-size: 15.5px; max-width: none; }
+    .card { padding: 12px 12px 11px; }
+    .ct { font-size: 14.5px; }
+    .fig { aspect-ratio: 2.6 / 1; margin: 8px 0; }
+    .fig img { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+    .cs { font-size: 13px; -webkit-line-clamp: 5; }
+    .cm { display: none; }
+    .controls { left: 14px; bottom: 12px; }
   }
-  @media (max-width: 720px) {
-    .brand { left: 22px; right: 22px; top: 18px; font-size: 10.5px; letter-spacing: .14em; }
-    .brand .dept { display: none; }
-    .brand .sep { display: none; }
-    .content { padding: 50px 22px 70px; }
-    .controls { left: 14px; right: 18px; bottom: 14px; }
-    .blurb { margin-bottom: 14px; }
-    .papers li:nth-child(n+3) { display: none; }
-    .papers .t { font-size: 14px; }
-    .papers .m { font-size: 12px; }
-    .arrows { display: none; }
-  }
-  @media (max-height: 430px) {
-    .blurb { display: none; }
-    .papers li:nth-child(n+2) { display: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
 
-<section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Cotler Lab research highlights" tabindex="-1">
-
-  <div class="brand" aria-hidden="true"><strong>Cotler Lab</strong><span class="sep"></span><span class="dept">Department of Physics · Harvard University</span></div>
-
+<section class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Cotler Lab research highlights">
   <div class="controls">
     <button class="ctrl" id="playpause" type="button" aria-label="Pause slideshow">
       <svg id="icon-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1"/><rect x="9.5" y="2" width="3.5" height="12" rx="1"/></svg>
       <svg id="icon-play" viewBox="0 0 16 16" aria-hidden="true" style="display:none"><path d="M4 2.2v11.6c0 .6.7 1 1.2.6l9-5.8c.5-.3.5-1 0-1.3l-9-5.8C4.7 1.2 4 1.6 4 2.2z"/></svg>
     </button>
+    <button class="ctrl" id="prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.3 4.9 8l5.7 5.7 1.1-1.1L7.1 8l4.6-4.6z"/></svg></button>
     <div class="dots" id="dots"></div>
-    <div class="spacer"></div>
-    <div class="arrows">
-      <button class="ctrl" id="prev" type="button" aria-label="Previous slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 2.3 4.9 8l5.7 5.7 1.1-1.1L7.1 8l4.6-4.6z"/></svg></button>
-      <button class="ctrl" id="next" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 2.3 11.1 8l-5.7 5.7-1.1-1.1L8.9 8 4.3 3.4z"/></svg></button>
-    </div>
+    <button class="ctrl" id="next" type="button" aria-label="Next slide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.4 2.3 11.1 8l-5.7 5.7-1.1-1.1L8.9 8 4.3 3.4z"/></svg></button>
   </div>
-
-  <ul class="slides" id="slides" aria-live="off">
-
-    <li class="slide" role="group" aria-roledescription="slide" data-art="sensing" data-title="Quantum Computing &amp; Sensing">
-      <canvas aria-hidden="true"></canvas>
-      <div class="content">
-        <p class="kicker">Research area 01</p>
-        <h2>Quantum Computing &amp; Sensing</h2>
-        <p class="blurb">Pairing sensors with small quantum processors to learn far more from a signal, with far fewer measurements, than any conventional readout allows.</p>
-        <p class="papers-label">Recent papers</p>
-        <ul class="papers">
-          <li><a href="https://arxiv.org/abs/2611.25572" target="_blank" rel="noopener"><span class="t">Algorithmic Quantum Sensing</span><span class="m">I. Kannan, A. Venkatesh, J. Cotler · arXiv 2026</span></a></li>
-          <li><a href="https://arxiv.org/abs/2608.13521" target="_blank" rel="noopener"><span class="t">Exponential quantum advantage for learning signals with a single qubit</span><span class="m">I. Kannan, S. Prabhu, … P. L. McMahon, J. Cotler · arXiv 2026</span></a></li>
-          <li><a href="https://arxiv.org/abs/2602.17591" target="_blank" rel="noopener"><span class="t">Quantum Advantage for Sensing Properties of Classical Fields</span><span class="m">J. Cotler, D. L. Danielson, I. Kannan · Phys. Rev. X (2026)</span></a></li>
-        </ul>
-      </div>
-    </li>
-
-    <li class="slide" role="group" aria-roledescription="slide" data-art="gravity" data-title="Quantum Gravity">
-      <canvas aria-hidden="true"></canvas>
-      <div class="content">
-        <p class="kicker">Research area 02</p>
-        <h2>Quantum Gravity</h2>
-        <p class="blurb">What quantum state is the universe in? We study de Sitter quantum gravity and the no-boundary proposal, going beyond the semiclassical approximation.</p>
-        <p class="papers-label">Recent papers</p>
-        <ul class="papers">
-          <li><a href="https://arxiv.org/abs/2601.20993" target="_blank" rel="noopener"><span class="t">Higher-loop norm of the no-boundary state</span><span class="m">J. Cotler · arXiv 2026</span></a></li>
-          <li><a href="https://arxiv.org/abs/2506.20547" target="_blank" rel="noopener"><span class="t">Norm of the no-boundary state</span><span class="m">J. Cotler, K. Jensen · JHEP (2026)</span></a></li>
-        </ul>
-      </div>
-    </li>
-
-    <li class="slide" role="group" aria-roledescription="slide" data-art="life" data-title="Origins of Life">
-      <canvas aria-hidden="true"></canvas>
-      <div class="content">
-        <p class="kicker">Research area 03</p>
-        <h2>Origins of Life</h2>
-        <p class="blurb">When do simple dynamical rules give rise to things that copy themselves? We look for the computational and physical conditions that make life possible.</p>
-        <p class="papers-label">Recent papers</p>
-        <ul class="papers">
-          <li><a href="https://arxiv.org/abs/2510.08342" target="_blank" rel="noopener"><span class="t">Self-replication and Computational Universality</span><span class="m">J. Cotler, C. Hongler, B. Hudcová · arXiv 2025</span></a></li>
-        </ul>
-      </div>
-    </li>
-
-    <li class="slide" role="group" aria-roledescription="slide" data-art="chaos" data-title="Chaos &amp; Computation">
-      <canvas aria-hidden="true"></canvas>
-      <div class="content">
-        <p class="kicker">Research area 04</p>
-        <h2>Chaos &amp; Computation</h2>
-        <p class="blurb">What can a chaotic system compute, and what does chaos mean in a quantum world? We connect dynamical systems with complexity theory and optimal transport.</p>
-        <p class="papers-label">Recent papers</p>
-        <ul class="papers">
-          <li><a href="https://arxiv.org/abs/2608.27350" target="_blank" rel="noopener"><span class="t">Quantum Chaos and Quantum Optimal Transport</span><span class="m">J. Cotler, F. Hernández · arXiv 2026</span></a></li>
-          <li><a href="https://arxiv.org/abs/2409.12179" target="_blank" rel="noopener"><span class="t">Computational Dynamical Systems</span><span class="m">J. Cotler, S. Rezchikov · FOCS 2024</span></a></li>
-        </ul>
-      </div>
-    </li>
-
-  </ul>
+  <ul class="slides" id="slides" aria-live="off"></ul>
 </section>
 
 <script>
+/* ============================================================
+   EDIT HERE: research areas and featured papers.
+   - art: background animation (sensing, gravity, life, chaos)
+   - papers[].id: arXiv ID. The card shows figs/<id>.webp, which the
+     "Fetch paper figures" GitHub Action makes from tools/fetch_figs.py.
+   ============================================================ */
+var SLIDES = [
+  {
+    art: "sensing",
+    title: "Quantum Learning, Sensing, and Algorithms",
+    question: "How can quantum technology change the way we learn about the natural world?",
+    papers: [
+      { id: "2611.25572", title: "Algorithmic Quantum Sensing",
+        authors: "I. Kannan, A. Venkatesh, J. Cotler", venue: "arXiv 2026",
+        summary: "Treats sensing as algorithm design: new pulse sequences reach optimal sensitivity on existing sensors, and coupling a sensor to a quantum processor surpasses the Heisenberg limit, even under noise." },
+      { id: "2608.13521", title: "Exponential quantum advantage for learning signals with a single qubit",
+        authors: "I. Kannan, S. Prabhu, … P. L. McMahon, J. Cotler", venue: "arXiv 2026",
+        summary: "Adding one controllable qubit to a conventional sensor exponentially reduces the measurements needed to learn classical signals, with 10⁷-fold reductions shown experimentally." },
+      { id: "2510.08499", title: "Quantum Probe Tomography",
+        authors: "S. Chen, J. Cotler, H.-Y. Huang", venue: "arXiv 2025",
+        summary: "Learns a many-body Hamiltonian through a single local probe: proves which Hamiltonians the probe can identify and gives the first efficient end-to-end algorithm to reconstruct them." },
+      { id: "2401.13595", title: "Emergent Holographic Forces from Tensor Networks and Criticality",
+        authors: "R. Sahay, M. D. Lukin, J. Cotler", venue: "Phys. Rev. X (2025)",
+        summary: "A tensor-network model of AdS/CFT suited to quantum devices, whose bulk excitations attract one another with energies matching matter coupled to AdS gravity." }
+    ]
+  },
+  {
+    art: "gravity",
+    title: "Quantum Gravity",
+    question: "How can we unify quantum mechanics and gravity in de Sitter space?",
+    papers: [
+      { id: "2401.01925", title: "Non-perturbative de Sitter Jackiw-Teitelboim gravity",
+        authors: "J. Cotler, K. Jensen", venue: "JHEP (2024)",
+        summary: "Derives the genus expansion of de Sitter JT gravity, finding an imaginary string coupling, an apparently resummable S-matrix, and a matrix integral with a negative number of degrees of freedom." },
+      { id: "2506.20547", title: "Norm of the no-boundary state",
+        authors: "J. Cotler, K. Jensen", venue: "JHEP (2026)",
+        summary: "Shows that the no-boundary state of a de Sitter universe has vanishing norm at one loop, and that adding an observer stabilizes it to a large, positive value." }
+    ]
+  },
+  {
+    art: "life",
+    title: "Origins of Life",
+    question: "What are the underlying mathematical properties that give rise to systems that self-replicate and evolve?",
+    papers: [
+      { id: "2510.08342", title: "Self-replication and Computational Universality",
+        authors: "J. Cotler, C. Hongler, B. Hudcová", venue: "arXiv 2025",
+        summary: "Constructs a cellular automaton that is Turing-universal yet cannot sustain non-trivial self-replication, challenging a hypothesis that dates back to von Neumann." }
+    ]
+  },
+  {
+    art: "chaos",
+    title: "Chaos & Computation",
+    question: "How do dynamical systems perform computation, and what is the quantum-mechanical description of chaos?",
+    papers: [
+      { id: "2608.27350", title: "Quantum Chaos and Quantum Optimal Transport",
+        authors: "J. Cotler, F. Hernández", venue: "arXiv 2026",
+        summary: "Uses quantum optimal transport to define quantum Lyapunov exponents that stay finite, recover classical chaos semiclassically, and clarify what out-of-time-order correlators measure." },
+      { id: "2409.12179", title: "Computational Dynamical Systems",
+        authors: "J. Cotler, S. Rezchikov", venue: "FOCS 2024",
+        summary: "Defines what it means for a smooth dynamical system to simulate a Turing machine, and proves that chaotic and integrable systems cannot do so robustly." }
+    ]
+  }
+];
+
+var SLIDE_MS = 12000;   // time on each research area
+var PAPER_MS = 4000;    // time on each paper
+
 (function () {
   "use strict";
 
-  var INTERVAL = 7000;                       // ms per slide
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
   var root = document.getElementById("carousel");
   var slidesEl = document.getElementById("slides");
-  var slides = Array.prototype.slice.call(slidesEl.querySelectorAll(".slide"));
   var dotsEl = document.getElementById("dots");
   var playBtn = document.getElementById("playpause");
   var iconPause = document.getElementById("icon-pause");
   var iconPlay = document.getElementById("icon-play");
-  var n = slides.length;
+  var n = SLIDES.length;
 
-  var current = 0;
-  var userPaused = reduceMotion;   // reduced-motion visitors start paused
-  var hoverPaused = false;
-  var focusPaused = false;
-  var elapsed = 0;
-  var visible = true;
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
 
-  // ---------- Dots ----------
-  var dots = slides.map(function (s, i) {
-    var title = s.getAttribute("data-title").replace("&amp;", "&");
-    s.setAttribute("aria-label", (i + 1) + " of " + n + ": " + title);
+  // ---------- Build slides ----------
+  slidesEl.innerHTML = SLIDES.map(function (s, i) {
+    var cards = s.papers.map(function (p, j) {
+      return '<article class="card" aria-hidden="true">' +
+        '<h3 class="ct"><a href="https://arxiv.org/abs/' + esc(p.id) + '" target="_blank" rel="noopener" tabindex="-1">' + esc(p.title) + '</a></h3>' +
+        '<div class="fig"><img src="figs/' + esc(p.id) + '.webp" alt="Figure 1(a) from ' + esc(p.title) + '" decoding="async"></div>' +
+        '<p class="cs">' + esc(p.summary) + '</p>' +
+        '<p class="cm">' + esc(p.authors) + ' · ' + esc(p.venue) + ' <span aria-hidden="true">↗</span></p>' +
+        '</article>';
+    }).join("");
+    var bars = s.papers.map(function (p, j) {
+      return '<button class="bar" type="button" aria-label="Show paper ' + (j + 1) + ' of ' + s.papers.length + ': ' + esc(p.title) + '"><i></i></button>';
+    }).join("");
+    return '<li class="slide" role="group" aria-roledescription="slide" aria-label="' + (i + 1) + ' of ' + n + ': ' + esc(s.title) + '">' +
+      '<canvas aria-hidden="true"></canvas>' +
+      '<div class="stage">' +
+        '<div class="text"><h2>' + esc(s.title) + '</h2><p class="q">' + esc(s.question) + '</p></div>' +
+        '<div class="papers"><div class="stack">' + cards + '</div>' +
+        '<div class="bars' + (s.papers.length < 2 ? ' single' : '') + '">' + bars + '</div></div>' +
+      '</div></li>';
+  }).join("");
+
+  var slides = Array.prototype.slice.call(slidesEl.querySelectorAll(".slide"));
+  slides.forEach(function (el, i) {
+    el.querySelectorAll(".fig img").forEach(function (img) {
+      img.addEventListener("error", function () { img.closest(".card").classList.add("nofig"); });
+    });
+    el.querySelectorAll(".bar").forEach(function (b, j) {
+      b.addEventListener("click", function () { showPaper(i, j); paperElapsed = 0; });
+    });
+  });
+
+  var dots = SLIDES.map(function (s, i) {
     var b = document.createElement("button");
-    b.type = "button";
-    b.className = "dot";
-    b.setAttribute("aria-label", "Show slide " + (i + 1) + ": " + title);
+    b.type = "button"; b.className = "dot";
+    b.setAttribute("aria-label", "Show slide " + (i + 1) + ": " + s.title);
     b.innerHTML = "<span><i></i></span>";
     b.addEventListener("click", function () { go(i, true); });
     dotsEl.appendChild(b);
     return b;
   });
+
+  // ---------- State ----------
+  var current = 0;
+  var paperIdx = SLIDES.map(function () { return 0; });
+  var userPaused = reduceMotion;
+  var hoverPaused = false, focusPaused = false, visible = true;
+  var slideElapsed = 0, paperElapsed = 0;
 
   function isPlaying() { return !userPaused && !hoverPaused && !focusPaused && visible; }
 
@@ -255,11 +307,30 @@
     playBtn.setAttribute("aria-label", userPaused ? "Play slideshow" : "Pause slideshow");
     iconPause.style.display = userPaused ? "none" : "";
     iconPlay.style.display = userPaused ? "" : "none";
-    // Announce slide changes only when the user is driving them
     slidesEl.setAttribute("aria-live", userPaused ? "polite" : "off");
   }
 
+  function showPaper(si, pj) {
+    var el = slides[si];
+    var cards = el.querySelectorAll(".card"), bars = el.querySelectorAll(".bar");
+    paperIdx[si] = pj;
+    cards.forEach(function (c, k) {
+      var on = k === pj;
+      c.classList.toggle("on", on);
+      c.setAttribute("aria-hidden", on ? "false" : "true");
+      c.querySelector("a").tabIndex = on && si === current ? 0 : -1;
+    });
+    bars.forEach(function (b, k) {
+      if (k === pj) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+      b.classList.toggle("seen", k < pj);
+      b.style.setProperty("--p", "0%");
+    });
+  }
+
   function go(i, byUser) {
+    var prev = current;
+    // the next visit to the slide we are leaving starts on its next paper
+    if (prev !== i && SLIDES[prev].papers.length > 1) paperIdx[prev] = (paperIdx[prev] + 1) % SLIDES[prev].papers.length;
     current = (i + n) % n;
     slides.forEach(function (s, k) {
       var on = k === current;
@@ -269,33 +340,26 @@
     dots.forEach(function (d, k) {
       if (k === current) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
     });
-    elapsed = 0;
-    setProgress(0);
+    slides.forEach(function (s, k) { showPaper(k, paperIdx[k]); });
+    slideElapsed = 0; paperElapsed = 0;
+    dots[current].style.setProperty("--progress", "0%");
     activateArt(current);
-    if (byUser && !userPaused && reduceMotion) { userPaused = true; syncPlayButton(); }
-  }
-
-  function setProgress(p) {
-    dots[current].style.setProperty("--progress", (p * 100).toFixed(2) + "%");
+    if (byUser && reduceMotion && !userPaused) { userPaused = true; syncPlayButton(); }
   }
 
   document.getElementById("prev").addEventListener("click", function () { go(current - 1, true); });
   document.getElementById("next").addEventListener("click", function () { go(current + 1, true); });
   playBtn.addEventListener("click", function () { userPaused = !userPaused; syncPlayButton(); });
 
-  // Pause while the pointer is over the banner or keyboard focus is inside it
   root.addEventListener("mouseenter", function () { hoverPaused = true; });
   root.addEventListener("mouseleave", function () { hoverPaused = false; });
   root.addEventListener("focusin", function (e) { if (e.target !== playBtn) focusPaused = true; });
   root.addEventListener("focusout", function () { focusPaused = false; });
-
-  // Keyboard arrows
   root.addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight") { go(current + 1, true); e.preventDefault(); }
     else if (e.key === "ArrowLeft") { go(current - 1, true); e.preventDefault(); }
   });
 
-  // Touch swipe
   var sx = null, sy = null;
   root.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   root.addEventListener("touchend", function (e) {
@@ -305,15 +369,15 @@
     sx = sy = null;
   }, { passive: true });
 
-  // Only animate when on screen
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }, { threshold: 0.15 }).observe(root);
+    var io = new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }, { threshold: 0.15 });
+    io.observe(root);
   }
   document.addEventListener("visibilitychange", function () { visible = !document.hidden; });
 
-  // ---------- Canvas art ----------
+  // ---------- Background art ----------
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
-  var CRIMSON = "196,18,47", CRIMSON_SOFT = "239,90,113", INK = "245,242,237";
+  var CRIMSON_SOFT = "239,90,113", INK = "245,242,237";
 
   function sizeCanvas(c) {
     var w = c.clientWidth, h = c.clientHeight;
@@ -324,69 +388,57 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     return { ctx: ctx, w: w, h: h };
   }
-  function focusX(w) { return w < 960 ? w * 0.66 : w * 0.73; }
+  function narrow(w) { return w <= 760; }
+  function fx(w) { return narrow(w) ? w * 0.72 : w * 0.5; }
+  function fy(w, h) { return narrow(w) ? h * 0.2 : h * 0.47; }
 
   var arts = {
-    // Discrete tones + a precessing qubit (Bloch sphere)
     sensing: {
       draw: function (ctx, w, h, t) {
         ctx.clearRect(0, 0, w, h);
         var tones = [1.0, 1.6, 2.3, 3.1, 4.0, 5.2];
-        var top = h * 0.2, span = h * 0.6;
+        var cy0 = fy(w, h), span = narrow(w) ? h * 0.36 : h * 0.62, top = cy0 - span / 2;
         for (var k = 0; k < tones.length; k++) {
           var y0 = top + span * (k + 0.5) / tones.length;
           ctx.beginPath();
           for (var x = 0; x <= w; x += 4) {
-            var y = y0 + 7 * Math.sin((x / w) * tones[k] * 14 - t * (0.6 + 0.25 * k));
+            var y = y0 + 6 * Math.sin((x / w) * tones[k] * 14 - t * (0.6 + 0.25 * k));
             if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
           }
-          ctx.strokeStyle = "rgba(" + INK + ",.16)"; ctx.lineWidth = 1; ctx.stroke();
+          ctx.strokeStyle = "rgba(" + INK + ",.14)"; ctx.lineWidth = 1; ctx.stroke();
         }
-        // composite signal
         ctx.beginPath();
         for (var x2 = 0; x2 <= w; x2 += 3) {
-          var s = 0;
-          s += Math.sin((x2 / w) * 1.6 * 14 - t * 1.0);
-          s += 0.7 * Math.sin((x2 / w) * 3.1 * 14 - t * 1.35 + 1.1);
-          s += 0.5 * Math.sin((x2 / w) * 5.2 * 14 - t * 1.85 + 2.3);
-          var yy = h * 0.5 + s * h * 0.09;
+          var s = Math.sin((x2 / w) * 1.6 * 14 - t) + 0.7 * Math.sin((x2 / w) * 3.1 * 14 - t * 1.35 + 1.1) + 0.5 * Math.sin((x2 / w) * 5.2 * 14 - t * 1.85 + 2.3);
+          var yy = cy0 + s * span * 0.14;
           if (x2 === 0) ctx.moveTo(x2, yy); else ctx.lineTo(x2, yy);
         }
-        ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",.75)"; ctx.lineWidth = 2; ctx.stroke();
-
-        // Bloch sphere
-        var cx = focusX(w), cy = h * 0.5, R = Math.min(h * 0.27, w * 0.2);
-        ctx.fillStyle = "rgba(17,19,23,.55)";
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(" + INK + ",.55)"; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = "rgba(" + INK + ",.28)";
+        ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",.7)"; ctx.lineWidth = 2; ctx.stroke();
+        var cx = fx(w), cy = cy0, R = Math.min(h * (narrow(w) ? 0.15 : 0.25), w * 0.18);
+        ctx.fillStyle = "rgba(17,19,23,.55)"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(" + INK + ",.5)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(" + INK + ",.26)";
         ctx.beginPath(); ctx.ellipse(cx, cy, R, R * 0.28, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.stroke();
         var phi = t * 1.1, theta = 1.0 + 0.25 * Math.sin(t * 0.7);
         var vx = cx + R * Math.sin(theta) * Math.cos(phi);
         var vy = cy - R * Math.cos(theta) + R * 0.28 * Math.sin(theta) * Math.sin(phi);
-        // precession trace
         ctx.beginPath();
         for (var a = 0; a <= Math.PI * 2 + 0.01; a += 0.1) {
-          var px = cx + R * Math.sin(theta) * Math.cos(a);
-          var py = cy - R * Math.cos(theta) + R * 0.28 * Math.sin(theta) * Math.sin(a);
+          var px = cx + R * Math.sin(theta) * Math.cos(a), py = cy - R * Math.cos(theta) + R * 0.28 * Math.sin(theta) * Math.sin(a);
           if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",.35)"; ctx.setLineDash([3, 4]); ctx.stroke(); ctx.setLineDash([]);
-        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy);
-        ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",1)"; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(vx, vy); ctx.strokeStyle = "rgba(" + CRIMSON_SOFT + ",1)"; ctx.lineWidth = 2.5; ctx.stroke();
         ctx.beginPath(); ctx.arc(vx, vy, 4.5, 0, Math.PI * 2); ctx.fillStyle = "rgba(" + CRIMSON_SOFT + ",1)"; ctx.fill();
-        ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fillStyle = "rgba(" + INK + ",.8)"; ctx.fill();
       }
     },
 
-    // Rotating de Sitter hyperboloid, drawn with both families of straight rulings
     gravity: {
       draw: function (ctx, w, h, t) {
         ctx.clearRect(0, 0, w, h);
-        var cx = focusX(w), cy = h * 0.52;
-        var S = Math.min(h * 0.2, w * 0.13);
+        var cx = fx(w), cy = fy(w, h) + (narrow(w) ? 0 : h * 0.03);
+        var S = Math.min(h * (narrow(w) ? 0.11 : 0.2), w * 0.13);
         var T = 1.45, rot = t * 0.18, tilt = 0.32;
         var ca = Math.cos(rot), sa = Math.sin(rot), cb = Math.cos(tilt), sb = Math.sin(tilt);
         function P(X, Y, Z) {
@@ -394,27 +446,23 @@
           var Y2 = Y1 * cb - Z * sb, Z2 = Y1 * sb + Z * cb;
           return [cx + X1 * S, cy - Z2 * S, Y2];
         }
-        var M = 36;
         for (var fam = 0; fam < 2; fam++) {
           var sgn = fam === 0 ? 1 : -1;
-          for (var i = 0; i < M; i++) {
-            var th = (i / M) * Math.PI * 2;
+          for (var i = 0; i < 36; i++) {
+            var th = (i / 36) * Math.PI * 2;
             var a = P(Math.cos(th) - sgn * T * Math.sin(th), Math.sin(th) + sgn * T * Math.cos(th), -T);
             var b = P(Math.cos(th) + sgn * T * Math.sin(th), Math.sin(th) - sgn * T * Math.cos(th), T);
-            var depth = (a[2] + b[2]) / 2;
-            var alpha = 0.10 + 0.22 * (1 - (depth + 1.8) / 3.6);
+            var alpha = 0.10 + 0.22 * (1 - ((a[2] + b[2]) / 2 + 1.8) / 3.6);
             ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
             ctx.strokeStyle = fam === 0 ? "rgba(" + INK + "," + alpha.toFixed(3) + ")" : "rgba(" + CRIMSON_SOFT + "," + (alpha * 0.8).toFixed(3) + ")";
             ctx.lineWidth = 1; ctx.stroke();
           }
         }
-        // constant-time slices
         [-T, -0.75, 0, 0.75, T].forEach(function (z) {
           var r = Math.sqrt(1 + z * z);
           ctx.beginPath();
           for (var k = 0; k <= 64; k++) {
-            var th2 = (k / 64) * Math.PI * 2;
-            var p = P(r * Math.cos(th2), r * Math.sin(th2), z);
+            var th2 = (k / 64) * Math.PI * 2, p = P(r * Math.cos(th2), r * Math.sin(th2), z);
             if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
           }
           ctx.strokeStyle = z === 0 ? "rgba(" + CRIMSON_SOFT + ",.95)" : "rgba(" + INK + ",.35)";
@@ -423,31 +471,24 @@
       }
     },
 
-    // Conway's Game of Life: newborn cells in crimson
     life: {
       init: function (w, h) {
-        var cell = w < 720 ? 9 : 11;
-        var cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
-        this.cell = cell; this.cols = cols; this.rows = rows;
-        this.grid = new Uint8Array(cols * rows);
-        this.born = new Float32Array(cols * rows);
-        this.seed();
-        this.acc = 0; this.gens = 0;
+        var cell = narrow(w) ? 9 : 11;
+        this.cell = cell; this.cols = Math.ceil(w / cell); this.rows = Math.ceil(h / cell);
+        this.grid = new Uint8Array(this.cols * this.rows);
+        this.born = new Float32Array(this.cols * this.rows);
+        this.seed(); this.acc = 0;
       },
       seed: function () {
-        var cols = this.cols, rows = this.rows, startCol = Math.floor(cols * (cols > 70 ? 0.38 : 0));
-        for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
-          this.grid[y * cols + x] = (x >= startCol && Math.random() < 0.22) ? 1 : 0;
-        }
+        var c = this.cols, r = this.rows, start = Math.floor(c * (narrow(this.w) ? 0 : 0.3));
+        for (var y = 0; y < r; y++) for (var x = 0; x < c; x++) this.grid[y * c + x] = (x >= start && Math.random() < 0.22) ? 1 : 0;
         this.gens = 0;
       },
       step: function () {
         var c = this.cols, r = this.rows, g = this.grid, ng = new Uint8Array(c * r), alive = 0;
         for (var y = 0; y < r; y++) for (var x = 0; x < c; x++) {
           var nb = 0;
-          for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
-            if (dx || dy) nb += g[((y + dy + r) % r) * c + ((x + dx + c) % c)];
-          }
+          for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) if (dx || dy) nb += g[((y + dy + r) % r) * c + ((x + dx + c) % c)];
           var i = y * c + x, v = g[i] ? (nb === 2 || nb === 3 ? 1 : 0) : (nb === 3 ? 1 : 0);
           if (v && !g[i]) this.born[i] = 1;
           ng[i] = v; alive += v;
@@ -464,20 +505,16 @@
         for (var i = 0; i < g.length; i++) {
           if (b[i] > 0) b[i] = Math.max(0, b[i] - dt * 1.6);
           if (!g[i]) continue;
-          var x = (i % c) * cell, y = Math.floor(i / c) * cell;
-          ctx.fillStyle = b[i] > 0.05 ? "rgba(" + CRIMSON_SOFT + "," + (0.25 + 0.55 * b[i]).toFixed(3) + ")" : "rgba(" + INK + ",.30)";
-          ctx.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+          ctx.fillStyle = b[i] > 0.05 ? "rgba(" + CRIMSON_SOFT + "," + (0.25 + 0.55 * b[i]).toFixed(3) + ")" : "rgba(" + INK + ",.28)";
+          ctx.fillRect((i % c) * cell + 1, Math.floor(i / c) * cell + 1, cell - 2, cell - 2);
         }
       }
     },
 
-    // Lorenz attractor: nearby trajectories that drift apart
     chaos: {
       init: function () {
         this.trajs = [];
-        for (var k = 0; k < 7; k++) {
-          this.trajs.push({ p: [1 + k * 1e-3, 1, 20], pts: [] });
-        }
+        for (var k = 0; k < 7; k++) this.trajs.push({ p: [1 + k * 1e-3, 1, 20], pts: [] });
         this.age = 0;
       },
       f: function (p) { return [10 * (p[1] - p[0]), p[0] * (28 - p[2]) - p[1], p[0] * p[1] - (8 / 3) * p[2]]; },
@@ -486,76 +523,65 @@
         var k2 = f([p[0] + h / 2 * k1[0], p[1] + h / 2 * k1[1], p[2] + h / 2 * k1[2]]);
         var k3 = f([p[0] + h / 2 * k2[0], p[1] + h / 2 * k2[1], p[2] + h / 2 * k2[2]]);
         var k4 = f([p[0] + h * k3[0], p[1] + h * k3[1], p[2] + h * k3[2]]);
-        return [p[0] + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
-                p[1] + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
-                p[2] + h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])];
+        return [p[0] + h / 6 * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]), p[1] + h / 6 * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]), p[2] + h / 6 * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2])];
       },
       advance: function (steps) {
-        for (var s = 0; s < steps; s++) {
-          for (var k = 0; k < this.trajs.length; k++) {
-            var tr = this.trajs[k];
-            tr.p = this.rk4(tr.p, 0.006);
-            tr.pts.push(tr.p);
-            if (tr.pts.length > 1400) tr.pts.shift();
-          }
+        for (var s = 0; s < steps; s++) for (var k = 0; k < this.trajs.length; k++) {
+          var tr = this.trajs[k]; tr.p = this.rk4(tr.p, 0.006); tr.pts.push(tr.p);
+          if (tr.pts.length > 1400) tr.pts.shift();
         }
         this.age += steps;
-        if (this.age > 9000) this.init();
+        if (this.age > 9000) { this.init(); this.advance(1400); }
       },
       draw: function (ctx, w, h, t, dt) {
         if (!this.trajs) { this.init(); this.advance(1400); }
         this.advance(Math.max(1, Math.round(dt * 260)));
         ctx.clearRect(0, 0, w, h);
-        var cx = focusX(w), cy = h * 0.53, S = Math.min(h / 58, w / 70);
+        var cx = fx(w), cy = fy(w, h) + (narrow(w) ? h * 0.02 : h * 0.04), S = narrow(w) ? Math.min(h / 110, w / 70) : Math.min(h / 60, w / 75);
         var rot = 0.22 + 0.22 * Math.sin(t * 0.12), ca = Math.cos(rot), sa = Math.sin(rot);
         function X(p) { return cx + (p[0] * ca + p[1] * sa) * S; }
         function Y(p) { return cy - (p[2] - 25) * S; }
-        var CH = 40;
         for (var k = this.trajs.length - 1; k >= 0; k--) {
-          var pts = this.trajs[k].pts, L = pts.length;
-          var col = k === 0 ? CRIMSON_SOFT : INK;
+          var pts = this.trajs[k].pts, L = pts.length, col = k === 0 ? CRIMSON_SOFT : INK;
           ctx.lineWidth = k === 0 ? 1.8 : 1;
-          for (var c0 = 1; c0 < L; c0 += CH) {
-            var c1 = Math.min(L, c0 + CH);
-            var alpha = ((c0 + c1) / 2 / L) * (k === 0 ? 0.95 : 0.32);
-            ctx.strokeStyle = "rgba(" + col + "," + alpha.toFixed(3) + ")";
-            ctx.beginPath();
-            ctx.moveTo(X(pts[c0 - 1]), Y(pts[c0 - 1]));
+          for (var c0 = 1; c0 < L; c0 += 40) {
+            var c1 = Math.min(L, c0 + 40);
+            ctx.strokeStyle = "rgba(" + col + "," + (((c0 + c1) / 2 / L) * (k === 0 ? 0.95 : 0.32)).toFixed(3) + ")";
+            ctx.beginPath(); ctx.moveTo(X(pts[c0 - 1]), Y(pts[c0 - 1]));
             for (var i = c0; i < c1; i++) ctx.lineTo(X(pts[i]), Y(pts[i]));
             ctx.stroke();
           }
           var last = pts[L - 1];
-          if (last) {
-            ctx.beginPath();
-            ctx.arc(X(last), Y(last), k === 0 ? 4 : 2.5, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(" + col + ",1)"; ctx.fill();
-          }
+          if (last) { ctx.beginPath(); ctx.arc(X(last), Y(last), k === 0 ? 4 : 2.5, 0, Math.PI * 2); ctx.fillStyle = "rgba(" + col + ",1)"; ctx.fill(); }
         }
       }
     }
   };
 
   var activeArt = null, activeCanvas = null, artTime = 0;
-
   function activateArt(i) {
     activeCanvas = slides[i].querySelector("canvas");
-    activeArt = arts[slides[i].getAttribute("data-art")];
+    activeArt = arts[SLIDES[i].art];
     var s = sizeCanvas(activeCanvas);
-    if (reduceMotion) {
-      // One still frame, pre-advanced so it isn't empty
-      for (var k = 0; k < 40; k++) activeArt.draw(s.ctx, s.w, s.h, 2 + k * 0.05, 0.05);
-    }
+    if (reduceMotion) for (var k = 0; k < 40; k++) activeArt.draw(s.ctx, s.w, s.h, 2 + k * 0.05, 0.05);
   }
 
+  // ---------- Clock ----------
   var last = null;
   function loop(ts) {
     var dt = last === null ? 0 : Math.min((ts - last) / 1000, 0.1);
     last = ts;
-
     if (isPlaying()) {
-      elapsed += dt * 1000;
-      if (elapsed >= INTERVAL) go(current + 1, false);
-      else setProgress(elapsed / INTERVAL);
+      slideElapsed += dt * 1000; paperElapsed += dt * 1000;
+      var np = SLIDES[current].papers.length;
+      if (slideElapsed >= SLIDE_MS) {
+        go(current + 1, false);
+      } else {
+        if (np > 1 && paperElapsed >= PAPER_MS) { showPaper(current, (paperIdx[current] + 1) % np); paperElapsed = 0; }
+        dots[current].style.setProperty("--progress", (slideElapsed / SLIDE_MS * 100).toFixed(2) + "%");
+        var bar = slides[current].querySelector('.bar[aria-current="true"]');
+        if (bar) bar.style.setProperty("--p", Math.min(100, paperElapsed / PAPER_MS * 100).toFixed(2) + "%");
+      }
     }
     if (!reduceMotion && visible && activeArt) {
       artTime += dt;
